@@ -13,17 +13,17 @@ import ShieldCheck from 'lucide-astro/ShieldCheck';
 
 const calls = [
   {
-    tool: 'list-connected-accounts-tool',
+    tool: 'list_connected_accounts',
     args: '{}',
     result: '4 accounts · x, linkedin, bluesky, discord',
   },
   {
-    tool: 'create-post-tool',
+    tool: 'create_post',
     args: '{ base_text: "Ship day. v2 is live.", destination: { kind: "all" } }',
     result: 'post_id: pst_8c31f0',
   },
   {
-    tool: 'queue-post-tool',
+    tool: 'queue_post',
     args: '{ post_id: "pst_8c31f0" }',
     result: 'queued · Tue 09:00 Europe/Berlin',
   },
@@ -83,7 +83,7 @@ const calls = [
       <span class="absolute inset-y-0 left-0 w-[3px] bg-lime"></span>
       <div class="flex items-baseline gap-2 font-mono text-[13px]">
         <span class="text-ink-300">→</span>
-        <span class="font-semibold text-ink-800">publish-post-tool</span>
+        <span class="font-semibold text-ink-800">publish_post</span>
       </div>
       <div class="mt-1 pl-[18px] font-mono text-[12px] text-ink-400">
         {'{ post_id: "pst_8c31f0" }'}

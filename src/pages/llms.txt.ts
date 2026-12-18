@@ -10,7 +10,7 @@ const INTRO =
   'Self-host it free, or use the managed Cloud. ' +
   'Every instance ships a Model Context Protocol (MCP) server and a REST API, ' +
   'both included on every plan: any MCP client can draft, schedule, and publish ' +
-  'through 22 tools, and publishing requires explicit confirmation.';
+  'through 53 tools, and publishing requires explicit confirmation.';
 
 const CONTEXT =
   'This file indexes the Shoutrrr website and documentation for LLMs. ' +
@@ -32,7 +32,7 @@ const PAGES = [
     title: 'MCP server',
     path: '/mcp',
     description:
-      'Let any MCP client draft, schedule, and publish. 22 tools, OAuth 2.1 with dynamic client registration, runs inside your own deployment, and publishing is gated behind explicit confirmation.',
+      'Let any MCP client draft, schedule, and publish. 53 tools, OAuth 2.1 with dynamic client registration, runs inside your own deployment, and publishing is gated behind explicit confirmation.',
   },
   {
     title: 'REST API',
