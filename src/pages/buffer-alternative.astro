@@ -46,6 +46,15 @@ const rows: Row[] = [
     ],
   },
   {
+    label: 'All features free when self-hosted',
+    cells: [
+      { mark: 'yes', note: 'No paid edition' },
+      { mark: 'no' },
+      { mark: 'some', note: 'Not listed' },
+      { mark: 'no', note: 'API, MCP, teams need Pro' },
+    ],
+  },
+  {
     label: 'Hosted price',
     cells: [
       { text: '$10/mo', note: 'Includes $5 of X API usage' },
@@ -174,7 +183,7 @@ const pickBuffer = [
 ];
 
 const pickShoutrrr = [
-  'You want open-source code you can read, fork, and run.',
+  'You want open-source code you can read, fork, and run, with every feature free when you self-host.',
   'You want to self-host free from one Docker image and keep your tokens on your server.',
   'You would rather pay $10 a month for Cloud than pay per channel.',
   'You want an MCP server and a REST API on every plan, including free self-host.',
@@ -184,11 +193,15 @@ const pickShoutrrr = [
 const faqs = [
   {
     q: 'Is Shoutrrr a free Buffer alternative?',
-    a: 'Yes. Shoutrrr is open source under Apache 2.0 and free to self-host from one Docker image. If you would rather not run a server, Shoutrrr Cloud is $10 a month and includes $5 of X API usage.',
+    a: 'Yes. Shoutrrr is open source under Apache 2.0 and free to self-host from one Docker image. The self-hosted version has every feature, with nothing behind a paywall. If you would rather not run a server, Shoutrrr Cloud is $10 a month and includes $5 of X API usage.',
+  },
+  {
+    q: 'Are any features paid only?',
+    a: 'No. There is no paid edition. The free self-hosted version has every feature, including the MCP server, the REST API, analytics, and team workspaces. Cloud runs the same app for you.',
   },
   {
     q: 'Which networks does Shoutrrr support?',
-    a: 'Seven: X, LinkedIn, Bluesky, Facebook, Instagram, Threads, and Discord. Self-hosted instances can use all seven today. On Cloud, Facebook, Instagram, and Threads are waiting on Meta app review. Mastodon is planned. TikTok, YouTube, and Pinterest are not supported yet.',
+    a: 'Seven: X, LinkedIn, Bluesky, Facebook, Instagram, Threads, and Discord. Self-hosters can use all seven today and connect Facebook, Instagram, and Threads with their own Meta app. Only on Cloud are those three still waiting on Meta app review. Mastodon is planned. TikTok, YouTube, and Pinterest are not supported yet.',
   },
   {
     q: 'Does Shoutrrr have a calendar view?',
@@ -249,6 +262,18 @@ const jsonLd = {
         Shoutrrr is an open-source social media scheduler. Draft once and publish
         to seven networks. Self-host it free from one Docker image, or use Cloud
         for $10 a month with no per-seat fees.
+      </p>
+      <p
+        data-reveal
+        data-reveal-delay="0.15"
+        class="-mt-2 mb-7 flex max-w-[600px] items-start gap-2.5 rounded-xl border border-lime-ring bg-lime-soft/50 px-4 py-3 text-[15px] leading-[1.5] text-ink-700 dark:bg-lime-soft/25"
+      >
+        <Check class="mt-0.5 h-[18px] w-[18px] shrink-0 text-lime-deep dark:text-lime-text" stroke-width={2.5} aria-hidden="true" />
+        <span>
+          <strong class="font-semibold text-ink">Every feature is free when you self-host.</strong>
+          The self-hosted version is open source under Apache 2.0, with nothing
+          behind a paywall.
+        </span>
       </p>
       <div
         data-reveal
