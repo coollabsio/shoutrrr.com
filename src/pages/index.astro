@@ -45,7 +45,7 @@ const pillars = [
 const features = [
   { icon: PenLine, title: 'Composer', body: 'Draft with media and alt text, watch a live character count per network, and auto-split long posts into threads where supported.' },
   { icon: Send, title: 'Multi-account publishing', body: 'Fan one post out to many accounts at once with optional per-platform overrides. Each target publishes independently and retries on failure.' },
-  { icon: Bot, title: 'MCP & REST API', body: 'Point any MCP client at your own instance and it gets 22 tools to draft, schedule, and publish. Publishing always needs your confirmation. The same actions work over REST when you would rather write code.' },
+  { icon: Bot, title: 'MCP & REST API', body: 'Point any MCP client at your own instance and it gets 53 tools to draft, schedule, publish, reply, and read analytics. Publishing always needs your confirmation. The same actions work over REST when you would rather write code.' },
   { icon: CalendarDays, title: 'Queue & calendar', body: 'Set recurring posting slots in your timezone, drop drafts into the queue, and review everything on a month calendar. Publish instantly anytime.' },
   { icon: LineChart, title: 'Analytics', body: 'Follower and post-count trends per account, plus per-post engagement: likes, reposts, replies, and impressions.' },
   { icon: Link2, title: 'Connected accounts', body: 'Connect X, LinkedIn, Bluesky, and Discord via OAuth or app password, group accounts into reusable sets, and get nudged when one needs reconnecting.' }, // TODO(meta): restore 'Instagram, Facebook, Threads' once Cloud's Meta app approval lands.
@@ -85,7 +85,7 @@ const faqs = [
   },
   {
     q: 'Can an AI agent post for me?',
-    a: 'Yes. Every instance ships a Model Context Protocol server, so any MCP client can draft, schedule, and publish through 22 tools. It works with anything that speaks the protocol, not one named vendor. The server runs inside your own deployment, and publishing, retrying, and deleting all refuse to run without your explicit confirmation. There is also a full REST API. Every plan includes both, with no developer tier and no per-call fee.',
+    a: 'Yes. Every instance ships a Model Context Protocol server, so any MCP client can draft, schedule, and publish through 53 tools. It works with anything that speaks the protocol, not one named vendor. The server runs inside your own deployment, and publishing, retrying, and deleting all refuse to run without your explicit confirmation. There is also a full REST API. Every plan includes both, with no developer tier and no per-call fee.',
   },
   {
     q: 'Is Shoutrrr really free?',
@@ -519,7 +519,7 @@ const jsonLd = {
           MCP server
         </h3>
         <p class="m-0 text-[14.5px] leading-[1.6] text-ink-600">
-          Point any MCP client at your instance and it gets 22 tools to draft,
+          Point any MCP client at your instance and it gets 53 tools to draft,
           schedule, and publish. Publishing, retrying, and deleting refuse to run
           without your explicit confirmation.
         </p>

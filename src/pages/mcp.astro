@@ -26,7 +26,7 @@ Transport: streamable HTTP
 
 It uses OAuth 2.1 with dynamic client registration, so there's no API key to create. Register as a client, then open the consent screen so I can sign in and pick a workspace.
 
-Once you're connected, call list-connected-accounts-tool and show me what you find. Never publish, retry, or delete anything without asking me first.`;
+Once you're connected, call list_connected_accounts and show me what you find. Never publish, retry, or delete anything without asking me first.`;
 
 // Deliberately vendor-neutral. The server implements the MCP standard, so the
 // honest claim is "any client that speaks it" — these are examples, not a
@@ -62,64 +62,121 @@ const pillars = [
   },
 ];
 
-// Grouped by what the tools do, not numbered — order carries nothing here, but
-// capability class does. The read-heavy majority is itself the proof that this
-// is a real surface rather than a demo.
+// Grouped like /docs/mcp. Names are what the server registers in
+// coollabsio/shoutrrr app/Mcp/Servers/ShoutrrrServer.php: the class name
+// without "Tool", in snake_case.
 const toolGroups = [
   {
-    group: 'Read',
+    group: 'Workspace & reading',
     tools: [
-      'list-workspaces-tool',
-      'list-posts-tool',
-      'get-post-tool',
-      'get-calendar-tool',
-      'list-connected-accounts-tool',
-      'list-account-sets-tool',
-      'get-posting-schedule-tool',
+      'get_workspace_context',
+      'list_workspaces',
+      'list_posts',
+      'get_post',
+      'check_post',
+      'get_calendar',
+      'list_connected_accounts',
+      'list_account_sets',
+      'get_posting_schedule',
     ],
   },
   {
     group: 'Draft & edit',
     tools: [
-      'create-post-tool',
-      'update-post-tool',
-      'add-post-media-tool',
-      'remove-post-media-tool',
+      'create_post',
+      'update_post',
+      'add_post_media',
+      'add_post_video_from_url',
+      'remove_post_media',
     ],
   },
   {
     group: 'Schedule & publish',
-    tools: [
-      'schedule-post-tool',
-      'queue-post-tool',
-      'publish-post-tool',
-      'retry-post-target-tool',
-    ],
+    tools: ['schedule_post', 'queue_post', 'publish_post', 'retry_post_target'],
   },
   {
     group: 'Sets & sharing',
     tools: [
-      'create-account-set-tool',
-      'update-account-set-tool',
-      'delete-account-set-tool',
-      'create-share-link-tool',
-      'list-shares-tool',
-      'delete-share-tool',
+      'create_account_set',
+      'update_account_set',
+      'delete_account_set',
+      'create_share_link',
+      'list_shares',
+      'delete_share',
     ],
   },
   {
     group: 'Delete',
-    tools: ['delete-post-tool'],
+    tools: ['delete_post'],
+  },
+  {
+    group: 'Analytics',
+    tools: [
+      'get_analytics_summary',
+      'get_account_analytics',
+      'list_post_analytics',
+      'get_post_metrics',
+      'get_best_posting_times',
+    ],
+  },
+  {
+    group: 'Comments',
+    tools: [
+      'list_comment_threads',
+      'get_comment_thread',
+      'reply_to_comment',
+      'like_comment',
+      'unlike_comment',
+      'delete_comment_reply',
+      'mark_comment_thread_read',
+      'mark_all_comments_read',
+      'archive_comment_thread',
+    ],
+  },
+  {
+    group: 'Direct messages',
+    tools: [
+      'list_conversations',
+      'get_conversation',
+      'send_direct_message',
+      'mark_conversation_read',
+      'archive_conversation',
+    ],
+  },
+  {
+    group: 'Webhooks',
+    tools: [
+      'list_webhooks',
+      'create_webhook',
+      'update_webhook',
+      'delete_webhook',
+      'rotate_webhook_secret',
+      'test_webhook',
+      'list_webhook_deliveries',
+      'get_webhook_delivery',
+      'resend_webhook_delivery',
+    ],
   },
 ];
 
 // Tools that refuse to run without `confirm=true`. Flagged inline so the
 // guardrail reads as a property of the surface, not a footnote.
 const confirmGated = new Set([
-  'publish-post-tool',
-  'retry-post-target-tool',
-  'delete-post-tool',
+  'publish_post',
+  'retry_post_target',
+  'delete_post',
+  'reply_to_comment',
+  'delete_comment_reply',
+  'send_direct_message',
+  'create_webhook',
+  'delete_webhook',
+  'rotate_webhook_secret',
 ]);
+
+// Need `confirm=true` only in some cases: update_webhook when the URL or
+// events change or it turns a webhook back on, resend_webhook_delivery when
+// the webhook no longer subscribes to that event.
+const confirmSometimes = new Set(['update_webhook', 'resend_webhook_delivery']);
 
 const toolCount = toolGroups.reduce((n, g) => n + g.tools.length, 0);
 
@@ -368,15 +425,17 @@ const jsonLd = {
       <h2
         class="font-display text-[clamp(30px,4vw,44px)] font-medium leading-[1.08]"
       >
-        {toolCount} tools, and three need your confirmation
+        {toolCount} tools, and the public ones need your confirmation
       </h2>
       <p class="mt-3.5 text-base leading-[1.6] text-ink-500">
         Anything you can do in the app, an agent can do over MCP, scoped to one
-        workspace and to your own role. The three outward-facing tools refuse to
-        run unless they are called with <code
+        workspace and to your own role. Tools that publish, reply, message, or
+        manage webhooks refuse to run unless they are called with <code
           class="rounded-sm bg-surface-sunken px-1.5 py-0.5 font-mono text-[13px] text-ink-700"
           >confirm=true</code
-        >.
+        >. Analytics, comment, and message tools are hidden when an instance
+        turns that feature off, and read-only connections see only the read
+        tools.
       </p>
     </div>
 
@@ -409,6 +468,15 @@ const jsonLd = {
                       confirm
                     </span>
                   )}
+                  {confirmSometimes.has(t) && (
+                    <span
+                      title="Requires confirm=true in some cases"
+                      class="inline-flex shrink-0 items-center gap-1 rounded-md border border-lime-ring px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-lime-deep dark:text-lime-text"
+                    >
+                      <Lock class="h-[11px] w-[11px]" stroke-width={2.4} />
+                      some
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -416,14 +484,14 @@ const jsonLd = {
         ))
       }
 
-      <!-- Sixth cell. Five tool groups leave a hole in a 3-up grid; rather than
-           pad it, it explains the badge the grid just introduced. -->
+      <!-- Tenth cell. It fills the last 2-up row and spans the full 3-up row,
+           and explains the badge the grid introduced. -->
       <a
         href="/docs/mcp"
         data-reveal
         data-reveal-delay="0.3"
         data-hover
-        class="group flex flex-col rounded-2xl border border-lime-ring bg-lime-soft/50 p-6 no-underline dark:bg-lime-soft/30"
+        class="group flex flex-col rounded-2xl border border-lime-ring bg-lime-soft/50 p-6 no-underline lg:col-span-3 dark:bg-lime-soft/30"
       >
         <div
           class="mb-3 inline-flex w-fit items-center gap-1 rounded-md bg-surface px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-lime-deep dark:text-lime-text"
@@ -435,9 +503,13 @@ const jsonLd = {
           What the badge means
         </h3>
         <p class="m-0 text-[13.5px] leading-[1.6] text-ink-600">
-          These three tools reach the outside world, so they hard-fail unless the
-          call carries <code class="font-mono text-[12.5px]">confirm=true</code>.
-          A well-behaved client asks you first.
+          These tools reach the outside world, so they hard-fail unless the call
+          carries <code class="font-mono text-[12.5px]">confirm=true</code>. A
+          well-behaved client asks you first. Tools marked <em>some</em> need it
+          only in some cases: <code class="font-mono text-[12.5px]">update_webhook</code>
+          when the URL or events change or it turns a webhook back on, and
+          <code class="font-mono text-[12.5px]">resend_webhook_delivery</code> when
+          the webhook no longer subscribes to that event.
         </p>
         <span
           class="mt-4 inline-flex items-center gap-1 text-[13.5px] font-semibold text-lime-deep dark:text-lime-text"
