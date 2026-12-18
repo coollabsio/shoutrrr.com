@@ -48,7 +48,7 @@ const features = [
   { icon: Bot, title: 'MCP & REST API', body: 'Point any MCP client at your own instance and it gets 22 tools to draft, schedule, and publish. Publishing always needs your confirmation. The same actions work over REST when you would rather write code.' },
   { icon: CalendarDays, title: 'Queue & calendar', body: 'Set recurring posting slots in your timezone, drop drafts into the queue, and review everything on a month calendar. Publish instantly anytime.' },
   { icon: LineChart, title: 'Analytics', body: 'Follower and post-count trends per account, plus per-post engagement: likes, reposts, replies, and impressions.' },
-  { icon: Link2, title: 'Connected accounts', body: 'Connect X, LinkedIn, Bluesky, and Discord via OAuth or app password, group accounts into reusable sets, and get nudged when one needs reconnecting.' }, // TODO(meta): restore 'Instagram, Facebook, Threads' once Cloud's Meta app approval lands.
+  { icon: Link2, title: 'Connected accounts', body: 'Connect X, LinkedIn, Bluesky, Facebook, Instagram, Threads, and Discord via OAuth, app password, or webhook, group accounts into reusable sets, and get nudged when one needs reconnecting.' },
   { icon: Users, title: 'Workspaces & team', body: 'Multiple workspaces with role-based memberships, email invitations, and ownership transfer. Every record is scoped to its workspace.' },
   { icon: Bell, title: 'Notifications', body: 'In-app alerts the moment a post publishes or fails, or when an account needs your attention to keep posting.' },
   { icon: ShieldCheck, title: 'Secure by default', body: 'Email/password with verification, two-factor (TOTP), passkeys (WebAuthn), and optional social login.' },
@@ -61,27 +61,23 @@ const security = [
   { tag: 'At rest', title: 'Encrypted tokens', body: 'Credentials encrypted on disk and refreshed automatically.' },
 ];
 
-// Self-hosters get the Meta networks today — they register their own Meta app.
-// Cloud runs ours, which is still awaiting App Review + Business Verification,
-// so this page (which sells Cloud too) lists only what Cloud can deliver. The
-// self-hosting docs deliberately still document all of them. Restore the
-// commented entries here and at each TODO(meta) once that approval lands.
+// Matches the Platform enum in coollabsio/shoutrrr. Cloud's own Meta app is
+// still in Meta's App Review, so the FAQ says Facebook, Instagram, and Threads
+// are self-host only for now. Drop that caveat once the review passes.
 const networks = [
   { name: 'X', icon: 'x' as const },
   { name: 'LinkedIn', icon: 'linkedin' as const },
-  // { name: 'Instagram', icon: 'instagram' as const },
-  // { name: 'Facebook', icon: 'facebook' as const },
-  // { name: 'Threads', icon: 'threads' as const },
   { name: 'Bluesky', icon: 'bluesky' as const },
+  { name: 'Facebook', icon: 'facebook' as const },
+  { name: 'Instagram', icon: 'instagram' as const },
+  { name: 'Threads', icon: 'threads' as const },
   { name: 'Discord', icon: 'discord' as const },
 ];
 
 const faqs = [
   {
     q: 'What platforms does Shoutrrr support?',
-    // TODO(meta): restore 'Seven networks today — X, LinkedIn, Instagram, Facebook,
-    // Threads, Bluesky, and Discord.' once Cloud's Meta app approval lands.
-    a: 'Four networks today: X, LinkedIn, Bluesky, and Discord. Write once, adjust each post when needed, and schedule everything from one place. More networks are on the roadmap.',
+    a: 'Seven networks: X, LinkedIn, Bluesky, Facebook, Instagram, Threads, and Discord. Self-hosted instances can use all seven today. On Cloud, Facebook, Instagram, and Threads are waiting on Meta app review. Write once, adjust each post when needed, and schedule everything from one place.',
   },
   {
     q: 'Can an AI agent post for me?',
@@ -128,7 +124,7 @@ const jsonLd = {
       name: 'Shoutrrr',
       url: 'https://shoutrrr.com/',
       description:
-        'Open-source social media scheduler. Draft once, then schedule and publish to X, LinkedIn, Bluesky, and Discord from one place, with a built-in MCP server and REST API. Self-host it free, or use the managed Cloud.',
+        'Open-source social media scheduler. Draft once, then schedule and publish to X, LinkedIn, Bluesky, Facebook, Instagram, Threads, and Discord from one place, with a built-in MCP server and REST API. Self-host it free, or use the managed Cloud.',
       applicationCategory: 'BusinessApplication',
       applicationSubCategory: 'Social media management',
       operatingSystem: 'Web, Linux (Docker)',
@@ -206,12 +202,9 @@ const jsonLd = {
         data-reveal-delay="0.12"
         class="mb-8 mt-[22px] max-w-[440px] text-[18px] leading-[1.55] text-ink-500"
       >
-        {/* TODO(meta): restore "to X, LinkedIn, Instagram, and four more
-            networks" once Cloud's Meta app approval lands. Unlike an HTML
-            comment, this one is stripped from the built page. */}
         The open-source alternative to Buffer, Typefully, and Hootsuite. Publish
-        to X, LinkedIn, Bluesky, and Discord from one editor, or hand it to any AI
-        agent through the built-in MCP server.
+        to X, LinkedIn, Instagram, and four more networks from one editor, or
+        hand it to any AI agent through the built-in MCP server.
       </p>
       <div
         data-reveal

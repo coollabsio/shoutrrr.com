@@ -23,13 +23,14 @@ interface Props {
 
 const { surface } = Astro.props;
 
-// Cloud-deliverable networks only, matching the home page. See the TODO(meta)
-// notes in src/pages/index.astro — restore Instagram, Facebook, and Threads
-// here too once Cloud's Meta app approval lands.
+// Same list as the home page network strip.
 const networks = [
   { name: 'X', icon: 'x' as const },
   { name: 'LinkedIn', icon: 'linkedin' as const },
   { name: 'Bluesky', icon: 'bluesky' as const },
+  { name: 'Facebook', icon: 'facebook' as const },
+  { name: 'Instagram', icon: 'instagram' as const },
+  { name: 'Threads', icon: 'threads' as const },
   { name: 'Discord', icon: 'discord' as const },
 ];
 

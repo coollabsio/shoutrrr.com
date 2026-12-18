@@ -5,7 +5,8 @@ export const prerender = true;
 
 const INTRO =
   'Shoutrrr is the open-source alternative to Buffer, Typefully, and Hootsuite. ' +
-  'Draft once and post everywhere, scheduling to X, Bluesky, LinkedIn, and Discord. ' +
+  'Draft once and post everywhere, scheduling to X, Bluesky, LinkedIn, Facebook, ' +
+  'Instagram, Threads, and Discord. ' +
   'Self-host it free, or use the managed Cloud. ' +
   'Every instance ships a Model Context Protocol (MCP) server and a REST API, ' +
   'both included on every plan: any MCP client can draft, schedule, and publish ' +

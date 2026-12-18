@@ -1,6 +1,6 @@
 # Shoutrrr.com
 
-Marketing site for [Shoutrrr](https://shoutrrr.com), the open-source social scheduling app for drafting once and publishing to X, Bluesky, and LinkedIn.
+Marketing site for [Shoutrrr](https://shoutrrr.com), the open-source social scheduling app for drafting once and publishing to X, Bluesky, LinkedIn, Facebook, Instagram, Threads, and Discord.
 
 This repository contains the public website only. The Shoutrrr application and self-hosting docs live in the main project repository: [coollabsio/shoutrrr](https://github.com/coollabsio/shoutrrr).
 
