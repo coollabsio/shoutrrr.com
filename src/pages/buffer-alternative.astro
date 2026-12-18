@@ -1,0 +1,537 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Aura from '../components/marketing/Aura.astro';
+import Check from 'lucide-astro/Check';
+import X from 'lucide-astro/X';
+import Circle from 'lucide-astro/Circle';
+import Clock from 'lucide-astro/Clock';
+import Hammer from 'lucide-astro/Hammer';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+
+const GITHUB = 'https://github.com/coollabsio/shoutrrr';
+const ISSUES = `${GITHUB}/issues`;
+const CLOUD = 'https://app.shoutrrr.com';
+
+// Rival cells come from each vendor's public pricing page or README:
+// buffer.com/pricing, developers.buffer.com (MCP), postiz.com/pricing,
+// github.com/gitroomhq/postiz-app (license), mixpost.app/pricing, and
+// github.com/inovector/mixpost (Lite vs Pro). Shoutrrr cells come from the
+// coollabsio/shoutrrr code. Re-check them before changing a cell, and use
+// `some` with a note instead of guessing.
+const checkedOn = 'December 2026';
+
+type Mark = 'yes' | 'no' | 'some' | 'planned';
+type Cell = { mark: Mark; note?: string; href?: string } | { text: string; note?: string };
+type Row = { label: string; cells: [Cell, Cell, Cell, Cell] };
+
+const products = ['Shoutrrr', 'Buffer', 'Postiz', 'Mixpost'];
+
+const rows: Row[] = [
+  {
+    label: 'Open source',
+    cells: [
+      { mark: 'yes', note: 'Apache 2.0' },
+      { mark: 'no' },
+      { mark: 'yes', note: 'AGPL-3.0' },
+      { mark: 'yes', note: 'Lite edition, AGPL-3.0' },
+    ],
+  },
+  {
+    label: 'Free to self-host',
+    cells: [
+      { mark: 'yes', note: 'One Docker image' },
+      { mark: 'no' },
+      { mark: 'yes' },
+      { mark: 'yes', note: 'Lite free, Pro $299 once' },
+    ],
+  },
+  {
+    label: 'Hosted price',
+    cells: [
+      { text: '$10/mo', note: 'Includes $5 of X API usage' },
+      { text: 'Free, then $5/mo', note: 'Per channel' },
+      { text: 'From $29/mo', note: '5 channels' },
+      { text: 'From $29/mo', note: '1 user, 11 channels' },
+    ],
+  },
+  {
+    label: 'No per-seat fees',
+    cells: [
+      { mark: 'yes' },
+      { mark: 'yes', note: 'Priced per channel' },
+      { mark: 'yes', note: 'Team plan and up' },
+      { mark: 'some', note: 'Seats capped per Cloud plan' },
+    ],
+  },
+  {
+    label: 'Networks',
+    cells: [
+      { text: '7', note: 'X, LinkedIn, Bluesky, Facebook, Instagram, Threads, Discord' },
+      { text: '12' },
+      { text: '12+' },
+      { text: '5 in Lite', note: '12 in Pro and Cloud' },
+    ],
+  },
+  {
+    label: 'TikTok, YouTube, Pinterest',
+    cells: [
+      { mark: 'no' },
+      { mark: 'yes' },
+      { mark: 'yes' },
+      { mark: 'yes', note: 'Pro and Cloud' },
+    ],
+  },
+  {
+    label: 'Mastodon',
+    cells: [
+      { mark: 'planned', href: `${GITHUB}/issues/181` },
+      { mark: 'yes' },
+      { mark: 'yes' },
+      { mark: 'yes' },
+    ],
+  },
+  {
+    label: 'Scheduling',
+    cells: [
+      { mark: 'yes', note: 'Queue with recurring slots' },
+      { mark: 'yes' },
+      { mark: 'yes' },
+      { mark: 'yes' },
+    ],
+  },
+  {
+    label: 'Calendar view',
+    cells: [{ mark: 'yes' }, { mark: 'yes' }, { mark: 'yes' }, { mark: 'yes' }],
+  },
+  {
+    label: 'Team workspaces and roles',
+    cells: [
+      { mark: 'yes' },
+      { mark: 'yes', note: 'Team plan' },
+      { mark: 'yes', note: 'Team plan and up' },
+      { mark: 'yes', note: 'Business plan or Pro' },
+    ],
+  },
+  {
+    label: 'Approval workflows',
+    cells: [
+      { mark: 'no' },
+      { mark: 'yes', note: 'Team plan' },
+      { mark: 'some', note: 'Not listed' },
+      { mark: 'yes', note: 'Business plan or Pro' },
+    ],
+  },
+  {
+    label: 'Built-in AI writing assistant',
+    cells: [
+      { mark: 'planned', href: `${GITHUB}/issues/119` },
+      { mark: 'yes' },
+      { mark: 'yes' },
+      { mark: 'yes', note: 'Pro and Cloud' },
+    ],
+  },
+  {
+    label: 'MCP server',
+    cells: [
+      { mark: 'yes', note: 'Every plan, self-host too' },
+      { mark: 'yes' },
+      { mark: 'yes', note: 'Every plan' },
+      { mark: 'yes', note: 'Momentum plan and up, or Pro' },
+    ],
+  },
+  {
+    label: 'REST API',
+    cells: [
+      { mark: 'yes', note: 'OpenAPI spec' },
+      { mark: 'yes', note: 'Rate limited by plan' },
+      { mark: 'yes' },
+      { mark: 'yes', note: 'Momentum plan and up, or Pro' },
+    ],
+  },
+  {
+    label: 'Analytics',
+    cells: [
+      { mark: 'yes' },
+      { mark: 'yes' },
+      { mark: 'yes' },
+      { mark: 'yes', note: 'Basic in Lite' },
+    ],
+  },
+];
+
+const markLabel: Record<Mark, string> = {
+  yes: 'Yes',
+  no: 'No',
+  some: 'Partly',
+  planned: 'Planned',
+};
+
+const pickBuffer = [
+  'You need TikTok, YouTube, Pinterest, or Mastodon today.',
+  'You want a free hosted plan for up to 3 channels.',
+  'You need approval workflows before posts go out.',
+  'You want a built-in AI writing assistant.',
+];
+
+const pickShoutrrr = [
+  'You want open-source code you can read, fork, and run.',
+  'You want to self-host free from one Docker image and keep your tokens on your server.',
+  'You would rather pay $10 a month for Cloud than pay per channel.',
+  'You want an MCP server and a REST API on every plan, including free self-host.',
+  'You want to add your whole team without seat fees.',
+];
+
+const faqs = [
+  {
+    q: 'Is Shoutrrr a free Buffer alternative?',
+    a: 'Yes. Shoutrrr is open source under Apache 2.0 and free to self-host from one Docker image. If you would rather not run a server, Shoutrrr Cloud is $10 a month and includes $5 of X API usage.',
+  },
+  {
+    q: 'Which networks does Shoutrrr support?',
+    a: 'Seven: X, LinkedIn, Bluesky, Facebook, Instagram, Threads, and Discord. Self-hosted instances can use all seven today. On Cloud, Facebook, Instagram, and Threads are waiting on Meta app review. Mastodon is planned. TikTok, YouTube, and Pinterest are not supported yet.',
+  },
+  {
+    q: 'Does Shoutrrr have a calendar view?',
+    a: 'Yes. Every scheduled and published post shows on a month calendar. You can also set recurring posting slots in your workspace timezone and drop drafts into the queue.',
+  },
+  {
+    q: 'Does Shoutrrr have an API like Buffer?',
+    a: 'Yes. Every instance has a REST API with an OpenAPI spec and an MCP server, so code or any MCP client can draft, schedule, and publish. Over MCP, publishing needs your explicit confirmation. Both are included on every plan.',
+  },
+  {
+    q: 'How is Shoutrrr different from Postiz and Mixpost?',
+    a: 'All three are open source. Shoutrrr uses Apache 2.0, while Postiz and Mixpost use AGPL-3.0. Shoutrrr has no paid edition, so the MCP server, REST API, and team workspaces are all in the free build. Mixpost keeps those in its paid Pro edition. Postiz and Mixpost support more networks today.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<Layout
+  title="Open-source Buffer alternative | Shoutrrr"
+  description="Shoutrrr is a free, open-source Buffer alternative. Self-host it from one Docker image or use Cloud for $10/mo. See how it compares."
+  jsonLd={jsonLd}
+>
+  <!-- ===== ANSWER ===== -->
+  <section
+    class="relative mx-auto max-w-site overflow-hidden px-6 pb-12 pt-14 md:overflow-visible md:pt-[72px]"
+  >
+    <Aura variant="hero" class="left-1/2! opacity-35! dark:opacity-20!" />
+    <div class="relative max-w-[720px]">
+      <div
+        data-reveal
+        class="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-2.5 pr-3.5 text-[13px] font-medium text-ink-700"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-lime-text ring-4 ring-lime-soft"
+        ></span>
+        Shoutrrr vs Buffer, Postiz, and Mixpost
+      </div>
+      <h1
+        data-reveal
+        data-reveal-delay="0.06"
+        class="track-hero font-display text-[clamp(40px,5.2vw,62px)] font-medium leading-[1.03]"
+      >
+        Open-source <span class="text-lime-text">Buffer alternative</span>
+      </h1>
+      <p
+        data-reveal
+        data-reveal-delay="0.12"
+        class="mb-7 mt-[22px] max-w-[600px] text-[18px] leading-[1.55] text-ink-500"
+      >
+        Shoutrrr is an open-source social media scheduler. Draft once and publish
+        to seven networks. Self-host it free from one Docker image, or use Cloud
+        for $10 a month with no per-seat fees.
+      </p>
+      <div
+        data-reveal
+        data-reveal-delay="0.18"
+        class="flex flex-col gap-3 min-[430px]:flex-row min-[430px]:flex-wrap"
+      >
+        <a
+          href={CLOUD}
+          data-hover
+          data-hover-lift="-3"
+          class="press rounded-[11px] border border-lime-ring bg-lime px-[22px] py-[13px] text-center text-[15px] font-semibold text-lime-deep no-underline transition-[filter] hover:brightness-[1.04]"
+          >Start on Cloud →</a
+        >
+        <a
+          href="/docs/getting-started"
+          data-hover
+          data-hover-lift="-3"
+          class="press rounded-[11px] border border-line-strong bg-surface px-[22px] py-[13px] text-center text-[15px] font-semibold text-ink-700 no-underline transition-colors hover:bg-surface-sunken"
+          >Self-host for free</a
+        >
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COMPARISON ===== -->
+  <section id="compare" class="mx-auto max-w-site px-6 pb-20">
+    <div data-reveal class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <h2
+        class="font-display text-[clamp(26px,3.4vw,38px)] font-medium leading-[1.1]"
+      >
+        Side by side
+      </h2>
+      <ul
+        class="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-2 p-0 text-[13px] text-ink-500"
+        aria-label="Legend"
+      >
+        <li class="flex items-center gap-1.5">
+          <span class="grid h-5 w-5 place-items-center rounded-full bg-lime-soft text-lime-deep dark:text-lime-text"
+            ><Check class="h-3 w-3" stroke-width={3} aria-hidden="true" /></span
+          >Yes
+        </li>
+        <li class="flex items-center gap-1.5">
+          <span class="grid h-5 w-5 place-items-center rounded-full bg-surface-sunken text-ink-400"
+            ><X class="h-3 w-3" stroke-width={3} aria-hidden="true" /></span
+          >No
+        </li>
+        <li class="flex items-center gap-1.5">
+          <span class="grid h-5 w-5 place-items-center text-ink-300"
+            ><Circle class="h-4 w-4" stroke-width={2} aria-hidden="true" /></span
+          >Partly, or not listed
+        </li>
+        <li class="flex items-center gap-1.5">
+          <span class="grid h-5 w-5 place-items-center text-lime-text"
+            ><Clock class="h-4 w-4" stroke-width={2} aria-hidden="true" /></span
+          >Planned
+        </li>
+      </ul>
+    </div>
+
+    <div
+      data-reveal
+      class="relative overflow-x-auto rounded-2xl border border-line bg-surface"
+      tabindex="0"
+      role="region"
+      aria-labelledby="compare-caption"
+    >
+      <table class="w-full min-w-[720px] table-fixed border-collapse text-left text-[14px]">
+        <colgroup>
+          <col class="w-[24%]" />
+          <col class="w-[19%]" />
+          <col class="w-[19%]" />
+          <col class="w-[19%]" />
+          <col class="w-[19%]" />
+        </colgroup>
+        <caption id="compare-caption" class="sr-only">
+          Shoutrrr compared with Buffer, Postiz, and Mixpost
+        </caption>
+        <thead>
+          <tr class="border-b border-line">
+            <th
+              scope="col"
+              class="sticky left-0 z-10 bg-surface px-5 py-4 text-xs font-semibold uppercase tracking-[0.1em] text-ink-400"
+            >
+              Feature
+            </th>
+            {
+              products.map((p, i) => (
+                <th
+                  scope="col"
+                  class:list={[
+                    'px-4 py-4 font-display text-[17px] font-medium',
+                    i === 0 ? 'bg-lime-soft/60 text-ink dark:bg-lime-soft/25' : 'text-ink-700',
+                  ]}
+                >
+                  {p}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr class="border-b border-line-soft last:border-b-0">
+                <th
+                  scope="row"
+                  class="sticky left-0 z-10 bg-surface px-5 py-3.5 align-top text-[14px] font-semibold text-ink-700"
+                >
+                  {row.label}
+                </th>
+                {row.cells.map((cell, i) => (
+                  <td
+                    class:list={[
+                      'px-4 py-3.5 align-top',
+                      i === 0 && 'bg-lime-soft/60 dark:bg-lime-soft/25',
+                    ]}
+                  >
+                    {'text' in cell ? (
+                      <span class="font-semibold text-ink">{cell.text}</span>
+                    ) : cell.mark === 'planned' ? (
+                      <a
+                        href={cell.href}
+                        class="inline-flex items-center gap-1 rounded-md border border-lime-ring bg-surface px-1.5 py-0.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-lime-deep no-underline transition-colors hover:bg-lime-soft dark:text-lime-text"
+                      >
+                        <Clock class="h-3 w-3" stroke-width={2.4} aria-hidden="true" />
+                        Planned
+                        <span class="sr-only">, see the GitHub issue</span>
+                      </a>
+                    ) : (
+                      <span class="inline-flex items-center gap-2">
+                        {cell.mark === 'yes' && (
+                          <span class="grid h-6 w-6 place-items-center rounded-full bg-lime-soft text-lime-deep dark:text-lime-text">
+                            <Check class="h-3.5 w-3.5" stroke-width={3} aria-hidden="true" />
+                          </span>
+                        )}
+                        {cell.mark === 'no' && (
+                          <span class="grid h-6 w-6 place-items-center rounded-full bg-surface-sunken text-ink-400">
+                            <X class="h-3.5 w-3.5" stroke-width={3} aria-hidden="true" />
+                          </span>
+                        )}
+                        {cell.mark === 'some' && (
+                          <span class="grid h-6 w-6 place-items-center text-ink-300">
+                            <Circle class="h-[18px] w-[18px]" stroke-width={2} aria-hidden="true" />
+                          </span>
+                        )}
+                        <span class="sr-only">{markLabel[cell.mark]}</span>
+                      </span>
+                    )}
+                    {cell.note && (
+                      <span class="mt-1 block text-[12.5px] leading-snug text-ink-400">
+                        {cell.note}
+                      </span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-[12.5px] leading-normal text-ink-400 md:hidden">
+      Scroll the table sideways to see every column.
+    </p>
+
+    <!-- Kept right under the table so the "Planned" marks read as a promise
+         with a public tracker behind it. -->
+    <aside
+      data-reveal
+      class="mt-6 flex flex-col gap-4 rounded-2xl border border-lime-ring bg-lime-soft/50 p-6 sm:flex-row sm:items-center sm:justify-between dark:bg-lime-soft/25"
+    >
+      <div class="flex items-start gap-3.5">
+        <div
+          class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface text-lime-deep dark:text-lime-text"
+        >
+          <Hammer class="h-5 w-5" stroke-width={1.8} aria-hidden="true" />
+        </div>
+        <div>
+          <p class="m-0 text-[15px] font-semibold text-ink">
+            The gaps marked Planned are being worked on.
+          </p>
+          <p class="m-0 mt-1 text-[14px] leading-[1.55] text-ink-600">
+            Mastodon and a built-in AI writing assistant are next. Missing
+            something else? Ask for it on GitHub.
+          </p>
+        </div>
+      </div>
+      <a
+        href={ISSUES}
+        data-hover
+        data-hover-lift="-2"
+        class="press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[11px] border border-line-strong bg-surface px-4 py-2.5 text-[14px] font-semibold text-ink-700 no-underline transition-colors hover:bg-surface-sunken"
+      >
+        See GitHub issues
+        <ArrowUpRight class="h-4 w-4" stroke-width={2} aria-hidden="true" />
+      </a>
+    </aside>
+
+    <p class="mt-5 text-[12.5px] leading-normal text-ink-400">
+      Rival details come from each vendor's public pricing page and README,
+      checked {checkedOn}. Prices are monthly billing in USD. Spot something out
+      of date? <a href={ISSUES} class="text-ink-500 underline underline-offset-2 hover:text-ink">Open an issue</a>.
+    </p>
+  </section>
+
+  <!-- ===== WHICH ONE ===== -->
+  <section class="mx-auto max-w-site px-6 pb-24">
+    <div class="grid gap-5 md:grid-cols-2">
+      <div data-reveal class="rounded-2xl border border-line-soft p-7">
+        <h2 class="track-title mb-4 font-display text-[23px] font-medium">
+          Pick Buffer if
+        </h2>
+        <ul class="m-0 flex list-none flex-col gap-3 p-0 text-[14.5px] leading-[1.55] text-ink-600">
+          {
+            pickBuffer.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <Check class="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink-400" stroke-width={2.5} aria-hidden="true" />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div
+        data-reveal
+        data-reveal-delay="0.08"
+        class="rounded-2xl border border-lime-ring bg-surface p-7"
+      >
+        <h2 class="track-title mb-4 font-display text-[23px] font-medium">
+          Pick Shoutrrr if
+        </h2>
+        <ul class="m-0 flex list-none flex-col gap-3 p-0 text-[14.5px] leading-[1.55] text-ink-600">
+          {
+            pickShoutrrr.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <Check class="mt-0.5 h-[18px] w-[18px] shrink-0 text-lime-text" stroke-width={2.5} aria-hidden="true" />
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+        <div class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-semibold">
+          <a href="/mcp" class="text-lime-deep no-underline hover:underline dark:text-lime-text">MCP server →</a>
+          <a href="/api" class="text-lime-deep no-underline hover:underline dark:text-lime-text">REST API →</a>
+          <a href="/#pricing" class="text-lime-deep no-underline hover:underline dark:text-lime-text">Pricing →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section id="faq" class="mx-auto max-w-3xl px-6 pb-28">
+    <h2
+      data-reveal
+      class="mb-8 text-center font-display text-[clamp(26px,3.4vw,38px)] font-medium leading-[1.1]"
+    >
+      Questions
+    </h2>
+    <div data-reveal class="divide-y divide-line border-y border-line">
+      {
+        faqs.map((item) => (
+          <details class="faq group">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-[15px] font-semibold text-ink-800 [&::-webkit-details-marker]:hidden">
+              <h3 class="m-0 text-[15px] font-semibold">{item.q}</h3>
+              <svg
+                class="h-5 w-5 shrink-0 text-ink-300 transition-transform duration-200 group-open:rotate-180"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </summary>
+            <p class="-mt-1 pb-5 pr-9 text-sm leading-[1.6] text-ink-500">
+              {item.a}
+            </p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</Layout>

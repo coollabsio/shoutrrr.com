@@ -41,6 +41,12 @@ const PAGES = [
       'Publish from your own code. Bearer token auth, JSON in and out, OpenAPI spec included; covers posts, media, schedules, account sets, calendar, and shares.',
   },
   {
+    title: 'Open-source Buffer alternative',
+    path: '/buffer-alternative',
+    description:
+      'Shoutrrr compared with Buffer, Postiz, and Mixpost: license, self-hosting, price, networks, calendar, team features, MCP server, REST API, and analytics.',
+  },
+  {
     title: 'Philosophy',
     path: '/philosophy',
     description:
