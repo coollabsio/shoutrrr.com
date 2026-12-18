@@ -143,8 +143,8 @@
   };
   const sevCount: Record<Sev, string> = {
     ok: 'text-ink',
-    warn: 'text-amber-600',
-    over: 'text-red-500',
+    warn: 'text-amber-700 dark:text-amber-400',
+    over: 'text-red-600 dark:text-red-400',
   };
 
   let manualResetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -366,7 +366,7 @@
       rows="5"
       aria-label="Draft post"
       spellcheck="false"
-      class="w-full resize-none border-0 bg-transparent p-0 text-[15px] leading-[1.55] text-ink-800 outline-none focus-visible:outline-none"
+      class="w-full resize-none border-0 bg-transparent p-0 text-[15px] leading-[1.55] text-ink-800 outline-hidden focus-visible:outline-hidden"
     ></textarea>
   </div>
 
@@ -377,7 +377,7 @@
     <div class="flex min-w-0 items-center gap-2.5">
       {#if activeInfo.sections > 1}
         <span
-          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--mock-fill)] px-2.5 py-0.5 text-[11.5px] font-medium text-ink"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-(--mock-fill) px-2.5 py-0.5 text-[11.5px] font-medium text-ink"
         >
           <span class="size-[5px] rounded-full bg-ink"></span>
           {activeInfo.sections}-post thread
@@ -390,8 +390,8 @@
       class={`inline-flex shrink-0 items-baseline gap-0.5 font-mono text-[12px] tabular-nums ${activeInfo.state !== 'ok' ? sevCount[activeInfo.state] : ''}`}
     >
       <span class={activeInfo.state === 'ok' ? 'text-ink' : ''}>{len}</span>
-      <span class={activeInfo.state === 'over' ? 'text-red-500' : 'text-ink-300'}>/</span>
-      <span class={activeInfo.state === 'over' ? 'text-red-500' : 'text-ink-300'}>{activeAcct.limit}</span>
+      <span class={activeInfo.state === 'over' ? 'text-red-600 dark:text-red-400' : 'text-ink-300'}>/</span>
+      <span class={activeInfo.state === 'over' ? 'text-red-600 dark:text-red-400' : 'text-ink-300'}>{activeAcct.limit}</span>
     </div>
   </div>
 
@@ -458,7 +458,7 @@
         <Send class="size-3.5" />
         <span>Publish now</span>
         <kbd
-          class="ml-0.5 hidden h-4 items-center rounded border border-lime-deep/25 bg-lime-deep/10 px-1 font-mono text-[10px] font-normal leading-none text-lime-deep/90 sm:inline-flex"
+          class="ml-0.5 hidden h-4 items-center rounded-sm border border-lime-deep/25 bg-lime-deep/10 px-1 font-mono text-[10px] font-normal leading-none text-lime-deep/90 sm:inline-flex"
           >⌘↵</kbd
         >
       {/if}
@@ -505,7 +505,7 @@
             <span class="text-[#536471] dark:text-[#8b98a5]">·</span>
             <span class="shrink-0 text-[#536471] dark:text-[#8b98a5]">{xPost.time}</span>
           </div>
-          <p class="mt-0.5 whitespace-pre-wrap break-words text-[14px] leading-[1.45] text-[#0f1419] dark:text-[#e7e9ea]">
+          <p class="mt-0.5 whitespace-pre-wrap wrap-break-word text-[14px] leading-[1.45] text-[#0f1419] dark:text-[#e7e9ea]">
             {xPost.text}
           </p>
           <div class="mt-3 flex max-w-[340px] items-center justify-between text-[#536471] dark:text-[#8b98a5]">

@@ -1,6 +1,6 @@
 ---
 title: Connecting accounts
-description: Link your X, Bluesky, LinkedIn, Meta (Facebook, Instagram, Threads), and Discord accounts so Shoutrrr can publish on your behalf.
+description: Link your X, Bluesky, LinkedIn (profiles and Pages), Meta (Facebook, Instagram, Threads), and Discord accounts so Shoutrrr can publish on your behalf.
 order: 2
 tags: [setup, accounts]
 ---
@@ -11,9 +11,19 @@ without a developer app too. X, LinkedIn, and the Meta networks (Facebook,
 Instagram, Threads) publish through apps you register, so they need a few
 credentials in your environment.
 
+Shoutrrr requests the scopes listed below when an account connects — you don't
+configure them yourself, but the app you register must be allowed to grant
+them.
+
 :::warning
 Publishing and scheduling rely on a running queue worker and scheduler. The
 provided Docker setups start both for you automatically.
+:::
+
+:::note
+The instance owner can switch any platform off for everyone under **Settings →
+Instance → Platforms**. That page also flags platforms whose credentials aren't
+configured yet.
 :::
 
 ## Bluesky
@@ -32,15 +42,31 @@ ATProto service, open **Advanced** and set the **Service URL**.
 :::note
 OAuth requires your instance to be reachable at its real, public `APP_URL` over
 HTTPS — Bluesky's authorization server fetches your client-metadata and JWKS
-documents directly from that URL during the handshake. If you run behind a
-reverse proxy, make sure the [HTTPS settings](/docs/configuration#reverse-proxies--https)
-are correct so the generated `client_id` and callback URLs use `https://`.
+documents (`/oauth/bluesky/client-metadata.json` and `/oauth/bluesky/jwks.json`)
+directly from that URL during the handshake. If you run behind a reverse proxy,
+make sure the [HTTPS settings](/docs/configuration#reverse-proxies--https) are
+correct so the generated `client_id` and callback URLs use `https://`.
 :::
+
+The signing key is encrypted with your `APP_KEY`. If `APP_KEY` changes, Bluesky
+OAuth stops working until you restore the old key (or add it to
+`APP_PREVIOUS_KEYS`) — see [Configuration](/docs/configuration#application).
+
+### Self-hosted PDS on a private network
+
+By default Shoutrrr refuses to contact a PDS, handle domain, or authorization
+server on a private address. If yours lives on the same LAN, or behind
+split-horizon DNS, allow it explicitly. HTTPS is still required.
+
+```dotenv
+BLUESKY_ALLOW_PRIVATE_NETWORKS=true
+```
 
 ### App passwords (fallback)
 
-If OAuth isn't an option, you can connect with a Bluesky
-[app password](https://bsky.app/settings/app-passwords) instead — open **Use app
+If OAuth isn't an option — for example, an instance Bluesky can't reach over the
+internet — you can connect with a Bluesky
+[app password](https://bsky.app/settings/app-passwords) instead. Open **Use app
 password** on the connect dialog. This is **not recommended**: app passwords
 bypass two-factor authentication, and disconnecting the account in Shoutrrr does
 not revoke the password on Bluesky — manage those from Bluesky's app-password
@@ -56,9 +82,17 @@ defaults to `${APP_URL}/accounts/callback/x`.
 X_CLIENT_ID=
 X_CLIENT_SECRET=
 X_REDIRECT_URI="${APP_URL}/accounts/callback/x"
+X_BEARER_TOKEN=   # optional: shows X API usage under Settings → Instance → Usage
 ```
 
+Shoutrrr requests `users.read`, `users.email`, `tweet.read`, `tweet.write`,
+`media.write`, `like.write`, and `offline.access`, plus `dm.read` and `dm.write`
+when [DM permissions](#direct-messages) are on.
+
 ## LinkedIn
+
+This section covers **personal profiles**. Company Pages need a second app — see
+[LinkedIn Pages](#linkedin-pages) below.
 
 Register an app at
 [linkedin.com/developers](https://www.linkedin.com/developers). In the app's
@@ -81,6 +115,63 @@ LINKEDIN_CLIENT_SECRET=
 LINKEDIN_REDIRECT_URI="${APP_URL}/accounts/callback/linkedin"
 ```
 
+## LinkedIn Pages
+
+LinkedIn Pages (company/organization pages) connect through a **separate**
+LinkedIn app approved for the **Community Management API**. LinkedIn requires that product to be the only one on its app, so it can't share
+the personal-profile app above.
+
+<Steps>
+
+<Step>
+
+**Create a second app** at
+[linkedin.com/developers](https://www.linkedin.com/developers) and request the
+**Community Management API** product. Don't add any other product to it.
+
+</Step>
+
+<Step>
+
+**Add the redirect URL** `${APP_URL}/accounts/callback/linkedin-pages` under the
+app's authorized redirect URLs.
+
+</Step>
+
+<Step>
+
+**Add the credentials** to your `.env` and restart the container.
+
+```dotenv
+LINKEDIN_PAGES_CLIENT_ID=
+LINKEDIN_PAGES_CLIENT_SECRET=
+LINKEDIN_PAGES_REDIRECT_URI="${APP_URL}/accounts/callback/linkedin-pages"
+```
+
+</Step>
+
+<Step>
+
+**Turn on LinkedIn Pages.** As the instance owner, open **Settings → Instance →
+Platforms** and enable **LinkedIn Pages & engagement inbox (Community Management
+API)**. You can also default it on with
+`INSTANCE_LINKEDIN_COMMUNITY_MANAGEMENT_ENABLED=true`.
+
+</Step>
+
+</Steps>
+
+**LinkedIn Page** then appears in the connect menu on **Connected accounts**.
+Shoutrrr requests `r_organization_social`, `w_organization_social`, and
+`rw_organization_admin`, lists the Pages you administer, and lets you pick which
+ones to connect. Only Pages where you're an admin show up.
+
+:::note
+If the toggle is on but the credentials are missing, the menu shows **LinkedIn
+Page — Not set up**. If LinkedIn denies access to your Pages, check that the app
+has been approved for the Community Management API.
+:::
+
 ## Facebook & Instagram
 
 Facebook and Instagram are both powered by a **single Meta app**. Register one at
@@ -94,6 +185,14 @@ FACEBOOK_CLIENT_SECRET=
 FACEBOOK_REDIRECT_URI="${APP_URL}/accounts/callback/meta"
 FACEBOOK_GRAPH_VERSION=v25.0
 ```
+
+Shoutrrr requests these permissions (only for the platforms you have enabled):
+
+- **Facebook:** `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `pages_read_user_content`, `pages_manage_engagement`, `read_insights`, `business_management`.
+- **Instagram:** `instagram_basic`, `instagram_content_publish`, `instagram_manage_comments`, `instagram_manage_insights`, `instagram_manage_engagement`, `pages_show_list`, `business_management`.
+
+With [DM permissions](#direct-messages) on, it also asks for `pages_messaging`
+(Facebook) and `instagram_manage_messages` (Instagram).
 
 When connecting, you pick which Facebook **Page** to publish as. To connect an
 **Instagram** account, that Page must have a linked Instagram
@@ -119,6 +218,9 @@ THREADS_CLIENT_SECRET=
 THREADS_REDIRECT_URI="${APP_URL}/accounts/callback/threads"
 ```
 
+Shoutrrr requests `threads_basic`, `threads_content_publish`,
+`threads_manage_replies`, `threads_manage_insights`, and `threads_delete`.
+
 ## Discord
 
 No developer app or environment variables required. In Discord, open **Server
@@ -129,6 +231,16 @@ screen to link the channel.
 Shoutrrr only accepts official Discord webhook URLs (`discord.com` or
 `discordapp.com`, including the `canary`/`ptb` subdomains). Posts longer than
 Discord's 2000-character limit are split automatically across multiple messages.
+
+## Direct messages
+
+The DM inbox covers X, Bluesky, Instagram, and Facebook. Reading DMs on X,
+Instagram, and Facebook needs extra permissions, which Shoutrrr asks for at
+connect time while **Request DM permissions when connecting** is on (**Settings →
+Instance → Polling**, on by default; env default `DIRECT_MESSAGES_ENABLED`).
+Accounts connected before you turned it on must reconnect before their DMs
+appear. To drop the inbox entirely, see
+[Feature switches](/docs/configuration#feature-switches).
 
 ## Optional: social login
 
@@ -141,6 +253,10 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
 ```
+
+Sign-in with X or LinkedIn reuses the `X_*` and `LINKEDIN_*` apps above. Its
+callback is `${APP_URL}/auth/{provider}/callback` (e.g. `/auth/x/callback`), so
+add that URL to the app's allowed redirects as well.
 
 :::note
 After editing `.env`, restart the container so the new values are picked up. Make

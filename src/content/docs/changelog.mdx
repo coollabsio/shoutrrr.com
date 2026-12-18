@@ -1,10 +1,36 @@
 ---
 title: Changelog
-description: Shoutrrr releases, pulled from GitHub.
+description: Every Shoutrrr release, with what changed in each version, pulled straight from GitHub. Check here before you update a self-hosted instance.
 order: 90
 separator: Resources
 ---
 
 import GithubReleases from '../../components/docs/GithubReleases.astro';
+
+## Unreleased
+
+Changes on `main` since v1.5.9 that will ship in the next release.
+
+### Additions
+
+- **webhooks:** workspaces can send signed webhooks when a post is published, partially published, fails, or is missed, when a comment or direct message arrives, and when an account needs attention. Manage them under **Settings → Workspace → Webhooks**, with a delivery log, test sends, and resend. New variables: `WEBHOOKS_TIMEOUT`, `WEBHOOKS_SECONDS_PER_MINUTE`, `WEBHOOKS_ALLOW_PRIVATE_NETWORKS` (see [Configuration](/docs/configuration#webhooks)).
+- **api & mcp:** comments, direct messages, analytics, and best posting times over REST and MCP; an `Idempotency-Key` header on write endpoints; a check for whether a post is ready to publish; and webhook management.
+- **mcp:** users can grant an assistant read-only access at consent, and a new **Settings → Workspace → Connected agents** page lists connected assistants and revokes them.
+- **analytics:** best posting times on the analytics page.
+- **appearance:** choose a 12-hour or 24-hour time format under **Settings → Appearance**.
+- **bluesky:** `BLUESKY_ALLOW_PRIVATE_NETWORKS=true` lets self-hosters connect to a PDS on a private network (see [Connecting accounts](/docs/connecting-accounts#self-hosted-pds-on-a-private-network)).
+
+### Bug fixes
+
+- **bluesky:** OAuth sessions no longer break after a slow token refresh, and unused refreshes are skipped. If the OAuth signing key can't be decrypted (usually because `APP_KEY` changed), Shoutrrr now stops with an error instead of quietly replacing the key and disconnecting every Bluesky OAuth account.
+- **bluesky:** OAuth accounts request the repost scope that auto-repost needs.
+- **linkedin:** reloading the LinkedIn Pages picker no longer replays the spent OAuth code.
+- **posts:** a double click, a second tab, or two API/MCP calls at once can no longer publish the same post twice.
+- **sync:** a repeated fan-out no longer breaks the surrounding transaction on PostgreSQL.
+
+### Security
+
+- **docker:** pin Bun to 1.4.5 (security fixes).
+- **deps:** update Composer and JS dependencies to fix reported advisories.
 
 <GithubReleases />

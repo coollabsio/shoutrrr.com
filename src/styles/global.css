@@ -1,5 +1,86 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens. Colors and shadows point at the CSS variables below (which
+   switch under html.dark), so they're declared `inline`: utilities use the
+   variable directly instead of a copy resolved once on :root. */
+@theme inline {
+  --color-lime: var(--lime);
+  --color-lime-deep: var(--lime-deep);
+  --color-lime-ring: var(--lime-ring);
+  --color-lime-soft: var(--lime-soft);
+  --color-lime-text: var(--lime-text);
+
+  --color-ink-200: var(--ink-200);
+  --color-ink-300: var(--ink-300);
+  --color-ink-400: var(--ink-400);
+  --color-ink-500: var(--ink-500);
+  --color-ink-600: var(--ink-600);
+  --color-ink-700: var(--ink-700);
+  --color-ink-800: var(--ink-800);
+  --color-ink-900: var(--ink-900);
+  --color-ink: var(--ink);
+
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-panel: var(--shadow-panel);
+}
+
+@theme {
+  --color-net-x: oklch(0.2 0 0);
+  --color-net-li: oklch(0.5 0.13 250);
+  --color-net-bs: oklch(0.68 0.15 230);
+
+  --font-sans:
+    'Noto Sans Variable', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-display:
+    'Newsreader Variable', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+
+  --container-site: 1180px;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/* Tailwind v4 dropped v3's pointer cursor on buttons; keep it. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 /* Shoutrrr marketing — light system.
-   Tokens live in tailwind.config.cjs; this file holds base element styles,
+   Tailwind tokens live in the @theme blocks above; this file holds base element styles,
    font tuning, and the motion choreography's resting states. */
 
 :root {
@@ -810,13 +891,17 @@ html.dark .docs-prose .admonition-type-note {
   font-size: 0.8em;
   color: oklch(0.4 0 0);
 }
+html.dark .docs-type-table .type-required {
+  color: oklch(0.74 0.16 25);
+}
 .docs-type-table .type-required {
   margin-left: 0.4rem;
   font-size: 0.68rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: oklch(0.62 0.21 25);
+  /* 0.53 lightness clears 4.5:1 on white at this small size. */
+  color: oklch(0.53 0.2 25);
 }
 .docs-type-table .type-desc {
   display: block;
@@ -841,8 +926,8 @@ html.dark .docs-prose .admonition-type-note {
 }
 .api-method-get { background: oklch(0.55 0.13 250); }
 .api-method-post { background: oklch(0.55 0.14 145); }
-.api-method-patch { background: oklch(0.6 0.14 80); }
-.api-method-put { background: oklch(0.6 0.14 80); }
+.api-method-patch { background: oklch(0.53 0.12 75); }
+.api-method-put { background: oklch(0.53 0.12 75); }
 .api-method-delete { background: oklch(0.58 0.2 25); }
 .api-schema-variant { margin: 0.75rem 0; }
 .api-variant-label { margin: 0 0 0.35rem; font-size: 0.8rem; color: oklch(0.5 0 0); }

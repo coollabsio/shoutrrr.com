@@ -1,7 +1,7 @@
 {
-  "name": "shoutrrr",
-  "short_name": "shoutrrr",
-  "description": "Self-hosted social media scheduler.",
+  "name": "Shoutrrr",
+  "short_name": "Shoutrrr",
+  "description": "Open-source social media scheduler. Self-host it free, or use the managed Cloud.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

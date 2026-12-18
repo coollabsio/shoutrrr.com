@@ -46,7 +46,7 @@ const calls = [
       <span class="text-ink-300">/mcp</span>
     </span>
     <span
-      class="ml-auto font-mono text-[11px] uppercase tracking-[0.1em] text-ink-300"
+      class="ml-auto font-mono text-[11px] uppercase tracking-widest text-ink-300"
       >mcp</span
     >
   </div>
@@ -63,7 +63,7 @@ const calls = [
             <span class="text-ink-300">→</span>
             <span class="font-semibold text-ink-800">{c.tool}</span>
           </div>
-          <div class="mt-1 pl-[18px] font-mono text-[12px] leading-[1.6] text-ink-400 break-words">
+          <div class="mt-1 pl-[18px] font-mono text-[12px] leading-[1.6] text-ink-400 wrap-break-word">
             {c.args}
           </div>
           <div class="mt-1.5 flex items-baseline gap-2 pl-[18px] font-mono text-[12.5px]">
@@ -89,10 +89,10 @@ const calls = [
         {'{ post_id: "pst_8c31f0" }'}
       </div>
       <div
-        class="mt-2 flex items-start gap-2 pl-[18px] font-mono text-[12.5px] font-semibold leading-[1.5] text-lime-deep dark:text-lime-text"
+        class="mt-2 flex items-start gap-2 pl-[18px] font-mono text-[12.5px] font-semibold leading-normal text-lime-deep dark:text-lime-text"
       >
         <ShieldCheck
-          class="mt-[1px] h-[15px] w-[15px] flex-shrink-0"
+          class="mt-px h-[15px] w-[15px] shrink-0"
           stroke-width={2}
         />
         <span>blocked: publishing requires confirm=true</span>
@@ -101,7 +101,7 @@ const calls = [
   </div>
 
   <p
-    class="border-t border-line-soft bg-surface-sunken px-4 py-3 text-[12.5px] leading-[1.5] text-ink-500"
+    class="border-t border-line-soft bg-surface-sunken px-4 py-3 text-[12.5px] leading-normal text-ink-500"
   >
     Your agent can draft, schedule, and read everything on its own. It cannot
     say anything in public without you.

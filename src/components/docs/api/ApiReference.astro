@@ -9,5 +9,9 @@ const group = getApiTags().find((t: any) => t.tag === tag);
 if (!group) throw new Error(`Unknown API tag: ${tag}`);
 ---
 <div class="api-reference">
+  <!-- Operations are h3s; this h2 keeps the outline in order after the intro. -->
+  <h2 id="endpoints">
+    <a class="heading-link" href="#endpoints">Endpoints<span class="heading-anchor" aria-hidden="true"></span></a>
+  </h2>
   {group.operations.map((op: any) => <Operation op={op} />)}
 </div>

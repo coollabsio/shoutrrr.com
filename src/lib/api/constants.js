@@ -10,6 +10,12 @@ export const TAG_ORDER = [
   'Calendar',
   'PostingSchedule',
   'Shares',
+  'Analytics',
+  'CommentThreads',
+  'Comments',
+  'Conversations',
+  'Webhooks',
+  'WebhookDeliveries',
 ];
 
 /** Human-facing metadata per tag. `slug` is the /docs/api/<slug> route. */
@@ -22,4 +28,10 @@ export const TAG_META = {
   Calendar: { slug: 'calendar', title: 'Calendar', description: 'Fetch posts for a given month.' },
   PostingSchedule: { slug: 'posting-schedule', title: 'Posting schedule', description: 'Read the recurring posting-slot schedule.' },
   Shares: { slug: 'shares', title: 'Shares', description: 'Create and revoke shareable preview links for a post.' },
+  Analytics: { slug: 'analytics', title: 'Analytics', description: 'Read workspace, account, and post performance, and the best times to post.' },
+  CommentThreads: { slug: 'comment-threads', title: 'Comment threads', description: 'List, read, and archive the comments people leave on your posts.' },
+  Comments: { slug: 'comments', title: 'Comments', description: 'Reply to, like, and delete comments.' },
+  Conversations: { slug: 'conversations', title: 'Direct messages', description: 'List conversations, read their messages, and send direct messages.' },
+  Webhooks: { slug: 'webhooks', title: 'Webhooks', description: 'Get a signed request when a post finishes, a comment or message arrives, or an account needs attention.' },
+  WebhookDeliveries: { slug: 'webhook-deliveries', title: 'Webhook deliveries', description: 'Read the delivery log of a webhook and resend deliveries.' },
 };

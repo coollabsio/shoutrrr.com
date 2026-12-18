@@ -5,6 +5,7 @@ import Tabs from '../mdx/Tabs.astro';
 import Tab from '../mdx/Tab.astro';
 import { buildCodeSamples } from '../../../lib/api/samples.js';
 import { API_BASE_URL } from '../../../lib/api/openapi.js';
+import { codeThemes, contrastTransformer } from '../../../lib/shiki-theme.mjs';
 
 interface Props { method: string; path: string; body?: any; multipart?: boolean; }
 const { method, path, body = null, multipart = false } = Astro.props;
@@ -19,7 +20,7 @@ const langs: { label: string; code: string; lang: any }[] = [
 <Tabs items={langs.map((l) => l.label)} group="api-lang">
   {langs.map((l) => (
     <Tab>
-      <Code code={l.code} lang={l.lang} theme="github-light" />
+      <Code code={l.code} lang={l.lang} themes={codeThemes} transformers={[contrastTransformer]} />
     </Tab>
   ))}
 </Tabs>

@@ -82,6 +82,7 @@ export const GET: APIRoute = async ({ site }) => {
     '## Optional',
     '',
     `- [Full documentation](${origin}/llms-full.txt): Every documentation page concatenated into one Markdown file.`,
+    '- [OpenAPI spec](https://app.shoutrrr.com/api/v1/openapi.json): The REST API description for Shoutrrr Cloud. A self-hosted instance serves its own at /api/v1/openapi.json.',
     `- [Source code](${GITHUB}): The Shoutrrr repository on GitHub.`,
     '',
   ];

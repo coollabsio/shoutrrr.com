@@ -1,13 +1,14 @@
 ---
 title: API
-description: Automate Shoutrrr from your own code. Create, schedule, and publish posts over a REST API.
+metaTitle: REST API overview — Shoutrrr Docs
+description: Automate Shoutrrr from your own code. Create, schedule, and publish posts, read analytics, answer comments and DMs, and receive webhooks over a REST API.
 order: 20
 tags: [api]
 ---
 
-Shoutrrr exposes a REST API so you can create, schedule, and publish posts —
-and manage the accounts they go to — from your own code. It's the same surface
-the app uses, so anything you can do in the UI you can do over HTTP.
+Shoutrrr exposes a REST API so you can create, schedule, and publish posts,
+read their analytics, answer comments and direct messages, and get a webhook
+when something happens — all from your own code.
 
 Every request and response is JSON, over HTTPS. The base URL is:
 
@@ -15,22 +16,25 @@ Every request and response is JSON, over HTTPS. The base URL is:
 https://app.shoutrrr.com/api/v1
 ```
 
+Self-hosting? Use your own domain instead: `https://<your-domain>/api/v1`. The
+live spec is always served at `/api/v1/openapi.json`.
+
 Looking for AI-assistant access instead of writing code? See the [MCP
-server](/docs/mcp) — it wraps this same functionality for tools like Claude and
-Cursor. Use the API when you're scripting; use MCP when an assistant acts on
-your behalf.
+server](/docs/mcp) — it wraps this same functionality for any MCP client. Use
+the API when you're scripting; use MCP when an agent acts on your behalf.
 
 ## Authentication
 
-The API authenticates with a bearer token. Send it in the `Authorization`
-header on every request:
+The API authenticates with an API key sent as a bearer token in the
+`Authorization` header on every request:
 
 ```
 Authorization: Bearer <token>
 ```
 
-Create a token from your Shoutrrr account settings (**Settings → API tokens**).
-A request without a valid token returns `401 Unauthenticated`.
+Create a key in **Workspace settings → API keys**. Each key is scoped to one
+workspace and acts with the permissions of the member who created it. A request
+without a valid key returns `401 Unauthenticated`.
 
 :::warning
 Treat tokens like passwords — they act on your account with your permissions.
@@ -71,7 +75,8 @@ curl -X POST 'https://app.shoutrrr.com/api/v1/posts/<id>/publish' \
 <Step>
 
 **Poll for status.** Fetch the post to watch each target move through
-`publishing` → `published` (or `failed`).
+`publishing` → `published` (or `failed`) — or skip polling and add a
+[webhook](/docs/api/webhooks) for `post.published`.
 
 ```bash
 curl 'https://app.shoutrrr.com/api/v1/posts/<id>' \
@@ -82,14 +87,64 @@ curl 'https://app.shoutrrr.com/api/v1/posts/<id>' \
 
 </Steps>
 
-Prefer to schedule instead of publish now? `POST /posts/{id}/schedule` with a
+Not sure a post can go out? `GET /posts/{id}/check` returns its `readiness`
+without changing anything. Prefer to schedule instead of publish now? `POST /posts/{id}/schedule` with a
 `scheduled_at` timestamp, or `POST /posts/{id}/queue` to drop it into the next
 open posting-schedule slot.
 
+## Rate limits
+
+Each key can make 60 requests per minute. Every response carries
+`X-RateLimit-Limit` and `X-RateLimit-Remaining`; a `429` also carries
+`Retry-After`.
+
+## Idempotency
+
+Write endpoints accept an optional `Idempotency-Key` header (1–255 visible
+ASCII characters). Retrying with the same key and the same body returns the
+original response with `Idempotent-Replayed: true` instead of acting twice.
+
+- Reusing a key with a different body returns `422`.
+- Retrying while the first request is still running returns `409`. A request
+  that never finished frees its key after 10 minutes.
+- Keys last 24 hours.
+- When scheduling, queueing, publishing or retrying is refused (`402`, `409`,
+  `422`), the key is freed, so you can use it again once the post is fixed.
+- Creating a share link, creating a webhook and rotating a webhook's secret
+  don't take a key: their responses carry a secret that is never stored.
+
+```bash
+curl -X POST 'https://app.shoutrrr.com/api/v1/posts/<id>/publish' \
+  -H 'Authorization: Bearer <token>' \
+  -H 'Idempotency-Key: publish-launch-post-1'
+```
+
+:::warning
+A comment reply or direct message that may have reached the platform is stored
+and replayed for its `Idempotency-Key`. Check the thread before you retry with
+a **new** key, or you may send it twice.
+:::
+
+## Readiness
+
+Every single-post response includes a `readiness` block:
+
+<TypeTable type={{
+  publishable: { type: "boolean", description: "Whether the post could publish right now." },
+  issues: { type: "string[]", description: "Post-level problems: publishing, published, deleted, no_targets, or nothing_to_send." },
+  blocked: { type: "object[]", description: "Accounts that would refuse it: connected_account_id, handle, platform, their issues, and a human-readable message." }
+}} />
+
+Scheduling, queueing, and publishing refuse a post that could not publish with
+`422`, and a workspace without an active subscription with `402`. They answer
+`409` for a post that is publishing or was sent — only drafts, scheduled, and
+missed posts can be scheduled or queued — and publishing answers `409` when
+nothing is left to send. Only drafts and scheduled posts can be edited.
+
 ## Pagination
 
-List endpoints (`/posts`, `/account-sets`, `/connected-accounts`, a post's
-`/shares`) are cursor-paginated. Each response carries a `pagination` object:
+List endpoints are cursor-paginated. The post, account set, connected account,
+and share lists take `per_page` and return a `pagination` object:
 
 <TypeTable type={{
   per_page: { type: "integer", description: "Items per page (1–100, default set by the server)." },
@@ -106,6 +161,10 @@ curl 'https://app.shoutrrr.com/api/v1/posts?per_page=50&cursor=<next_cursor>' \
   -H 'Authorization: Bearer <token>'
 ```
 
+The analytics, comment, conversation, and webhook delivery lists take `limit`
+instead and return `next_cursor` and `has_more` at the top level. A cursor a
+list did not issue returns `422`.
+
 ## Errors
 
 Errors use standard HTTP status codes and a JSON body with a human-readable
@@ -121,11 +180,13 @@ Errors use standard HTTP status codes and a JSON body with a human-readable
 
 | Status | Meaning |
 | --- | --- |
-| `401` | Missing or invalid bearer token. |
+| `401` | Missing or invalid API key. |
+| `402` | The workspace's subscription doesn't allow publishing. |
 | `403` | Authenticated, but not allowed to perform this action. |
-| `404` | The resource (post, target, share) doesn't exist. |
-| `409` | Edit conflict — the post changed since you loaded it (see below). |
-| `422` | Validation failed; inspect `errors` for per-field messages. |
+| `404` | The resource doesn't exist, or the feature (analytics, comments, direct messages) is switched off on this server — the message says which. |
+| `409` | Conflict — the post changed since you loaded it, is already publishing, or an idempotent request is still running. |
+| `422` | Validation failed, or the post could not publish; inspect `errors` (or `issues`/`blocked`). |
+| `429` | Rate limit hit; wait for `Retry-After` seconds. |
 
 **Optimistic concurrency.** When updating a post, pass the `expected_updated_at`
 you last saw. If someone else changed the post in the meantime, the API returns
@@ -134,7 +195,7 @@ and retry.
 
 **Async publishing.** `publish` and `retry` return `202 Accepted` with the post
 in a `publishing` state. Poll `GET /posts/{id}` and read each target's `status`,
-`error_kind`, and `error_message` to track progress. Only failed targets can be
+`error_kind`, and `error_message` to track progress. Only failed or skipped targets can be
 retried, via `POST /posts/{id}/targets/{targetId}/retry`.
 
 ## Endpoint reference
@@ -149,3 +210,7 @@ Full request and response schemas for every endpoint, grouped by resource:
 - [Calendar](/docs/api/calendar)
 - [Posting schedule](/docs/api/posting-schedule)
 - [Shares](/docs/api/shares)
+- [Analytics](/docs/api/analytics) — summary, per account, per post, best times
+- [Comment threads](/docs/api/comment-threads) and [Comments](/docs/api/comments) — the comment inbox
+- [Direct messages](/docs/api/conversations)
+- [Webhooks](/docs/api/webhooks) and [Webhook deliveries](/docs/api/webhook-deliveries)

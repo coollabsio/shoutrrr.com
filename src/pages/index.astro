@@ -116,9 +116,63 @@ const faqs = [
     a: 'Open an issue or pull request on GitHub. Bug reports, docs, and features all help. The whole project is Apache 2.0 licensed.',
   },
 ];
+
+// Structured data: the product (both ways to run it) and the FAQ below, so
+// search and answer engines can quote prices and answers directly.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'SoftwareApplication',
+      '@id': 'https://shoutrrr.com/#software',
+      name: 'Shoutrrr',
+      url: 'https://shoutrrr.com/',
+      description:
+        'Open-source social media scheduler. Draft once, then schedule and publish to X, LinkedIn, Bluesky, and Discord from one place, with a built-in MCP server and REST API. Self-host it free, or use the managed Cloud.',
+      applicationCategory: 'BusinessApplication',
+      applicationSubCategory: 'Social media management',
+      operatingSystem: 'Web, Linux (Docker)',
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      softwareHelp: 'https://shoutrrr.com/docs/',
+      publisher: { '@id': 'https://shoutrrr.com/#organization' },
+      sameAs: ['https://github.com/coollabsio/shoutrrr'],
+      offers: [
+        {
+          '@type': 'Offer',
+          name: 'Self-hosted',
+          price: '0',
+          priceCurrency: 'USD',
+          url: 'https://shoutrrr.com/docs/getting-started/',
+        },
+        {
+          '@type': 'Offer',
+          name: 'Shoutrrr Cloud',
+          price: '10',
+          priceCurrency: 'USD',
+          url: 'https://app.shoutrrr.com/',
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            price: '10',
+            priceCurrency: 'USD',
+            billingDuration: 'P1M',
+            unitText: 'MONTH',
+          },
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
+};
 ---
 
-<Layout>
+<Layout jsonLd={jsonLd}>
   <!-- ===== HERO ===== -->
   <section
     class="mx-auto grid max-w-site items-center gap-10 overflow-hidden px-6 pb-10 pt-14 md:grid-cols-[1.05fr_1fr] md:gap-14 md:overflow-visible md:pt-[72px]"
@@ -232,6 +286,8 @@ const faqs = [
 
   <!-- ===== VALUE PILLARS ===== -->
   <section id="selfhost" class="mx-auto max-w-site px-6 pb-24 pt-2">
+    <!-- Screen-reader heading so the pillar h3s sit under an h2 (outline order). -->
+    <h2 class="sr-only">Why Shoutrrr</h2>
     <div class="grid gap-5 md:grid-cols-3">
       {
         pillars.map((p, i) => {
@@ -294,15 +350,15 @@ const faqs = [
           </p>
           <ul class="mb-8 mt-6 flex flex-col gap-3 text-[14.5px] text-ink-600">
             <li class="flex items-start gap-2.5">
-              <Check class="mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-lime-text" stroke-width={2.5} />
+              <Check class="mt-0.5 h-[18px] w-[18px] shrink-0 text-lime-text" stroke-width={2.5} />
               Fully managed and always up to date
             </li>
             <li class="flex items-start gap-2.5">
-              <Check class="mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-lime-text" stroke-width={2.5} />
+              <Check class="mt-0.5 h-[18px] w-[18px] shrink-0 text-lime-text" stroke-width={2.5} />
               We run the infrastructure, so you maintain no servers
             </li>
             <li class="flex items-start gap-2.5">
-              <Check class="mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-lime-text" stroke-width={2.5} />
+              <Check class="mt-0.5 h-[18px] w-[18px] shrink-0 text-lime-text" stroke-width={2.5} />
               Set up in seconds, cancel anytime
             </li>
           </ul>
@@ -335,15 +391,15 @@ const faqs = [
           </p>
           <ul class="mb-8 mt-6 flex flex-col gap-3 text-[14.5px] text-ink-600">
             <li class="flex items-start gap-2.5">
-              <Check class="mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-ink-400" stroke-width={2.5} />
+              <Check class="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink-400" stroke-width={2.5} />
               Your infrastructure, your data
             </li>
             <li class="flex items-start gap-2.5">
-              <Check class="mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-ink-400" stroke-width={2.5} />
+              <Check class="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink-400" stroke-width={2.5} />
               No per-seat pricing, ever
             </li>
             <li class="flex items-start gap-2.5">
-              <Check class="mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-ink-400" stroke-width={2.5} />
+              <Check class="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink-400" stroke-width={2.5} />
               One Docker image with web, worker, and scheduler
             </li>
           </ul>
@@ -414,7 +470,7 @@ const faqs = [
               class="bg-surface p-7 transition-colors hover:bg-surface-raised"
             >
               <Icon class="mb-3.5 h-[22px] w-[22px] text-ink-700" stroke-width={1.7} />
-              <h3 class="mb-2 text-base font-bold -tracking-[0.01em]">{f.title}</h3>
+              <h3 class="mb-2 text-base font-bold tracking-[-0.01em]">{f.title}</h3>
               <p class="m-0 text-sm leading-[1.6] text-ink-500">{f.body}</p>
             </div>
           );
@@ -551,7 +607,7 @@ const faqs = [
             <div
               data-reveal
               data-reveal-delay={(i * 0.06).toFixed(2)}
-              class="rounded-[13px] border border-white/10 bg-white/[0.03] p-5 dark:border-white/[0.08] dark:bg-white/[0.04]"
+              class="rounded-[13px] border border-white/10 bg-white/3 p-5 dark:border-white/8 dark:bg-white/4"
             >
               <div
                 class="mb-1.5 text-[13px] font-bold"
@@ -560,7 +616,7 @@ const faqs = [
                 {s.tag}
               </div>
               <div class="mb-1 text-sm font-semibold">{s.title}</div>
-              <div class="text-[13px] leading-[1.5] text-white/60">{s.body}</div>
+              <div class="text-[13px] leading-normal text-white/60">{s.body}</div>
             </div>
           ))
         }
@@ -653,7 +709,7 @@ const faqs = [
             >
               <span>{item.q}</span>
               <svg
-                class="h-5 w-5 flex-shrink-0 text-ink-300 transition-transform duration-200 group-open:rotate-180"
+                class="h-5 w-5 shrink-0 text-ink-300 transition-transform duration-200 group-open:rotate-180"
                 viewBox="0 0 20 20"
                 fill="currentColor"
                 aria-hidden="true"

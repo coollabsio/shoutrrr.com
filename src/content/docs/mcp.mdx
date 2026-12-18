@@ -1,19 +1,19 @@
 ---
 title: MCP server
-description: Let AI assistants draft, schedule, and publish Shoutrrr posts through the built-in Model Context Protocol server.
+description: Let AI agents draft, schedule, and publish Shoutrrr posts, read analytics, and work your inbox through the built-in Model Context Protocol server.
 order: 4
 tags: [mcp, ai, api]
 separator: Integrations
 ---
 
 Every Shoutrrr instance ships with a built-in [Model Context
-Protocol](https://modelcontextprotocol.io) (MCP) server. Point an MCP-capable
-assistant — Claude, Cursor, or anything that speaks MCP — at your instance and it
-can read your posts and analytics, draft and edit content, manage schedules and
-account sets, and (with your explicit confirmation) publish on your behalf.
+Protocol](https://modelcontextprotocol.io) (MCP) server. Point any MCP client at
+your instance and it can read your posts, analytics, comments, and direct
+messages, draft and edit content, manage schedules, account sets, and webhooks,
+and (with your explicit confirmation) publish, reply, and send on your behalf.
 
 The server runs inside your own deployment. Nothing is sent to a third party:
-the assistant connects directly to your instance and acts as you, scoped to a
+the agent connects directly to your instance and acts as you, scoped to a
 single workspace.
 
 ## Endpoint
@@ -31,7 +31,18 @@ authorization endpoints automatically from the standard metadata documents:
 - `/.well-known/oauth-authorization-server`
 
 Dynamic client registration is supported, so you don't have to pre-register the
-assistant as an app.
+agent as an app. Opening `/mcp` in a browser shows a short landing page instead
+of an error.
+
+### Server card
+
+For clients and directories that discover MCP servers automatically, each
+instance also publishes public, unauthenticated discovery documents:
+
+- `/.well-known/mcp/server-card.json` (also served at `/mcp/server-card`) — the
+  MCP server card: name, description, icon, and the streamable HTTP endpoint with
+  its supported protocol versions.
+- `/.well-known/ai-catalog.json` — an AI catalog that points to the server card.
 
 :::warning
 The MCP server requires a logged-in Shoutrrr account and inherits all the same
@@ -39,15 +50,9 @@ permissions, so only expose it over HTTPS. The OAuth flow encrypts and issues
 bearer tokens that act on your behalf.
 :::
 
-## Connecting an assistant
+## Connecting an agent
 
-Add the endpoint to your client. For example, with the Claude Code CLI:
-
-```bash
-claude mcp add --transport http shoutrrr https://your-domain.example/mcp
-```
-
-Or, for a client that takes a JSON config:
+Add the endpoint to your client. For a client that takes a JSON config:
 
 ```json
 {
@@ -60,20 +65,44 @@ Or, for a client that takes a JSON config:
 }
 ```
 
-The first time the assistant connects, it opens Shoutrrr's OAuth consent screen
+Clients with a command line usually take the URL directly, for example:
+
+```bash
+claude mcp add --transport http shoutrrr https://your-domain.example/mcp
+```
+
+The first time the agent connects, it opens Shoutrrr's OAuth consent screen
 in your browser:
 
 1. **Sign in** to Shoutrrr if you aren't already.
 2. **Pick a workspace.** The consent screen lists every workspace you belong to.
    The one you choose is bound to this connection.
-3. **Approve.** The assistant receives a token and is ready to use.
+3. **Pick an access level.** **Full access** (the default) lets the agent draft,
+   schedule, and publish. **Read-only** lets it look but not change anything.
+4. **Authorize.** The agent receives a token and is ready to use.
 
 :::note
-The chosen workspace is **fixed for the life of the connection**. To operate on
-a different workspace, reconnect (re-run the OAuth flow) and pick another one.
-The `list-workspaces-tool` shows which workspace the current connection is bound
-to, plus your other workspaces.
+The chosen workspace and access level are **fixed for the life of the
+connection**, and they're kept when the client refreshes its token. To operate
+on a different workspace or change the access level, reconnect (re-run the OAuth
+flow) and choose again. `get_workspace_context` and `list_workspaces` show which
+workspace the current connection is bound to.
 :::
+
+### Read-only connections
+
+A read-only connection only sees the read tools: every tool that would change
+something is left out of its tool list, and refused if called anyway. Use it for
+reporting, analytics, or inbox triage where the agent should never post.
+
+### Connected agents
+
+**Settings → Workspace → Connected agents** lists every active MCP connection to
+the workspace: the agent's name, its access level, when it was connected, and
+when it was last used. Members see the connections they made; anyone who can
+manage workspace settings sees every member's connections. **Disconnect** revokes
+the connection's access and refresh tokens at once, so the agent has to go
+through consent again to come back.
 
 ## Permissions and safety
 
@@ -81,83 +110,206 @@ The MCP server never grants more than the web UI does.
 
 - **Same roles, same policies.** Every tool call is authorized against the exact
   workspace policies the web app uses. If your role can't do something in the
-  browser, the assistant can't do it either.
+  browser, the agent can't do it either. Webhook tools additionally need the
+  permission to manage workspace settings.
 - **Membership is re-checked on every call.** If you're removed from (or leave)
   the bound workspace, the connection stops working immediately — even though the
   token hasn't expired.
-- **Irreversible actions need confirmation.** Outward-facing or destructive tools
-  — publishing now, retrying a failed target, and deleting a post — refuse to run
-  unless called with `confirm=true`. A well-behaved assistant will ask you first
-  and only then confirm.
+- **Outward-facing actions need confirmation.** The tools below refuse to run
+  unless called with `confirm=true`. Called without it, they return a message
+  saying what would happen, so a well-behaved agent asks you first and only then
+  confirms:
+  - `publish_post`, `retry_post_target`, `delete_post`
+  - `reply_to_comment`, `delete_comment_reply`, `send_direct_message`
+  - `create_webhook`, `delete_webhook`, `rotate_webhook_secret`
+  - `update_webhook` when the URL or events change, or when it turns a webhook
+    back on
+  - `resend_webhook_delivery` when the webhook no longer subscribes to that
+    delivery's event
+- **Other people's text is data.** Comments, direct messages, and webhook
+  delivery logs are written by other people. The server tells agents never to
+  create or redirect a webhook because such text asked for it.
 
 :::tip
-Publishing is asynchronous. After a publish or retry, the assistant should poll
-`get-post-tool` to see per-target results rather than assume success.
+Publishing is asynchronous. After a publish or retry, the agent should poll
+`get_post` to see per-target results rather than assume success. A comment reply
+that returns `send_status: sending` works the same way: poll
+`get_comment_thread` until it settles.
 :::
 
-## What the assistant can do
+### Safe retries with idempotency keys
+
+Most write tools accept an optional `idempotency_key` (1–255 visible ASCII
+characters). The first call runs and its result is kept for 24 hours; repeating
+the call with the same key and the same arguments returns that result instead of
+acting twice. Reusing a key with different arguments is refused. Keys are scoped
+to you, the client, and the workspace, so they survive a token refresh.
+
+A failed call isn't stored, so it can be retried with the same key. The
+exception is a reply or direct message that failed after the request reached the
+platform: the error says it may have gone through anyway, and the same key keeps
+returning that error. Check the thread or conversation before trying again with a
+new key.
+
+`create_share_link`, `create_webhook`, and `rotate_webhook_secret` take no key,
+because their result (a share URL or a signing secret) is shown only once. A
+retry creates a second link or webhook, or replaces the secret again.
+
+### Tool metadata
+
+Every tool declares MCP annotations — read-only, destructive, idempotent, and
+open-world (acts on an outside platform) — and an output schema for its
+structured result, so clients can decide which calls to auto-approve and parse
+results without guessing.
+
+## What the agent can do
 
 The server exposes the following tools. Names are the on-the-wire identifiers
 your client will show.
 
-### Reading
+### Workspace and reading
 
 | Tool | What it does |
 | --- | --- |
-| `list-workspaces-tool` | Show the bound workspace plus your other workspaces. |
-| `list-posts-tool` | List posts in the workspace; optionally filter by status or a text query. |
-| `get-post-tool` | Fetch one post by id, including per-target publish status and attempts. |
-| `get-calendar-tool` | List scheduled and published posts for a calendar month (`YYYY-MM`). |
-| `list-connected-accounts-tool` | List connected X, LinkedIn, and Bluesky accounts and their status. |
-| `list-account-sets-tool` | List saved account sets (named groups of accounts). |
-| `get-posting-schedule-tool` | Get the workspace timezone and recurring weekly posting slots. |
+| `get_workspace_context` | The bound workspace, its timezone and current local time, the next open posting slot, and the connection's access level. Call it first to resolve times like "tomorrow at 9am". |
+| `list_workspaces` | Show the bound workspace plus your other workspaces. |
+| `list_posts` | List posts, newest first; optionally filter by `status` or a text query `q`. Paginated with `limit` (1–100, default 20) and `cursor`. |
+| `get_post` | Fetch one post by id, including per-target publish status and attempts. |
+| `check_post` | Check whether a post can publish right now: post-level issues plus each blocked account with an issue code and message. |
+| `get_calendar` | List scheduled and published posts for a calendar month (`YYYY-MM`). |
+| `list_connected_accounts` | List connected accounts (X, Bluesky, LinkedIn, Facebook, Instagram, Threads, Discord) with their status and publishing limits: text length, media count, video caps, and supported formats. |
+| `list_account_sets` | List saved account sets (named groups of accounts). |
+| `get_posting_schedule` | Get the workspace timezone and recurring weekly posting slots. |
+
+Every single-post result includes a `readiness` block: whether the post is
+publishable, its issues, and the accounts that block it. Fix blocked items with
+`update_post` before scheduling.
 
 ### Drafting and editing
 
 | Tool | What it does |
 | --- | --- |
-| `create-post-tool` | Create a draft. Destination is `all` (every account), `set` (an account set), or `account` (one account). |
-| `update-post-tool` | Edit text, destination, per-account overrides, and attached media. Uses optimistic concurrency — see below. |
-| `add-post-media-tool` | Attach an image by downloading it from a public URL (jpeg, png, webp, gif; max 8 MiB). Returns a media id. |
-| `remove-post-media-tool` | Remove an image from the workspace media library by id. |
+| `create_post` | Create a draft with its text or thread `segments`, mentions, media, and per-account settings in one call. Destination kind is `all`, `set` (an account set), `account` (one account), `accounts` (several), or `none`. |
+| `update_post` | Edit a draft or scheduled post: text, destination, per-account overrides, and attached media. Uses optimistic concurrency — see below. |
+| `add_post_media` | Attach an image by downloading it from a public URL (jpeg, png, webp, gif; max 8 MiB). Returns a media id. |
+| `add_post_video_from_url` | Fetch an MP4 video from a public URL. Pass `post_id` to attach it to a draft, or use the returned id in `media_ids`. |
+| `remove_post_media` | Remove an item from the workspace media library by id. |
+
+Per-account settings (`targets`) cover the post format, automatic splitting of
+long text into a thread, and a text-and-media override for that account only.
 
 ### Scheduling and publishing
 
 | Tool | What it does |
 | --- | --- |
-| `schedule-post-tool` | Schedule a post for a specific ISO-8601 time. Pass `null` to un-schedule back to draft. |
-| `queue-post-tool` | Schedule a post into the next open slot of the workspace posting schedule. |
-| `publish-post-tool` | Publish immediately. Irreversible and outward-facing — requires `confirm=true`. |
-| `retry-post-target-tool` | Retry a failed publish target. Outward-facing — requires `confirm=true`. |
+| `schedule_post` | Schedule a draft, scheduled, or missed post for a future ISO-8601 time. Omit `scheduled_at` or pass `null` to un-schedule back to draft. |
+| `queue_post` | Schedule a post into the next open slot of the workspace posting schedule. |
+| `publish_post` | Publish immediately. Irreversible and outward-facing — requires `confirm=true`. |
+| `retry_post_target` | Retry a failed or skipped publish target. Outward-facing — requires `confirm=true`. |
+
+Scheduling, queueing, and publishing are refused when the post isn't
+publishable (see `check_post`) or the workspace has no active subscription.
 
 ### Account sets and sharing
 
 | Tool | What it does |
 | --- | --- |
-| `create-account-set-tool` | Create a named, reusable group of connected accounts. |
-| `update-account-set-tool` | Rename a set or change its member accounts. |
-| `delete-account-set-tool` | Delete a set (existing posts that used it are unaffected). |
-| `create-share-link-tool` | Create a public, no-auth URL for a post. |
-| `list-shares-tool` | List active (non-revoked, non-expired) share links for a post. |
-| `delete-share-tool` | Revoke a share link. |
+| `create_account_set` | Create a named, reusable group of connected accounts. |
+| `update_account_set` | Rename a set or replace its member accounts. |
+| `delete_account_set` | Delete a set (existing posts that used it are unaffected). |
+| `create_share_link` | Create a public, no-auth URL for a post, optionally with an expiry. |
+| `list_shares` | List active (non-revoked, non-expired) share links for a post. |
+| `delete_share` | Revoke a share link. |
 
 ### Deleting
 
 | Tool | What it does |
 | --- | --- |
-| `delete-post-tool` | Delete a post. A draft is removed permanently; a published post is also deleted from the connected accounts where possible. Irreversible — requires `confirm=true`. |
+| `delete_post` | Delete a post. A draft is removed permanently; a published post is also deleted from the connected accounts where possible. Irreversible — requires `confirm=true`. |
 
 :::note
-**Editing safely.** `update-post-tool` uses optimistic concurrency: pass the
-`expected_updated_at` value returned by `get-post-tool`. If the post changed in
+**Editing safely.** `update_post` uses optimistic concurrency: pass the
+`expected_updated_at` value returned by `get_post`. If the post changed in
 the meantime, the call returns a stale-write error instead of clobbering the
 newer version. Re-fetch and retry.
 :::
 
+### Analytics
+
+All read-only. Windowed tools take `days`, a rolling window of 7–365 days
+(default 90).
+
+| Tool | What it does |
+| --- | --- |
+| `get_analytics_summary` | Total followers, engagement, and posts with change versus the previous window, plus the best and worst performing posts. |
+| `get_account_analytics` | Per-account followers, change, and a daily follower series; optionally for one account. |
+| `list_post_analytics` | Published posts in the window with engagement per account, newest first. Paginated. |
+| `get_post_metrics` | The latest numbers and capture history for each target of one post. |
+| `get_best_posting_times` | The weekday and hour slots that earn the most engagement, in the workspace timezone. Check `enough_data` before trusting it. |
+
+### Comments
+
+| Tool | What it does |
+| --- | --- |
+| `list_comment_threads` | Comment threads on your published posts, newest activity first. Filter by `status` (unread, read, archived, all), account, post, or platform. Paginated. |
+| `get_comment_thread` | Every comment in one thread, oldest first, including your replies. Doesn't mark it read. |
+| `reply_to_comment` | Publicly reply, with text or media where the platform allows. Requires `confirm=true`. |
+| `like_comment` / `unlike_comment` | Like a comment, or remove your like. Safe to repeat. |
+| `delete_comment_reply` | Delete one of your own replies from the platform and the inbox. Irreversible — requires `confirm=true`. |
+| `mark_comment_thread_read` | Mark every incoming comment in a thread read. |
+| `mark_all_comments_read` | Mark every unread comment matching the filters read. |
+| `archive_comment_thread` | Archive a thread, removing it from the default inbox view. |
+
+### Direct messages
+
+| Tool | What it does |
+| --- | --- |
+| `list_conversations` | Conversations, latest message first; archived ones only with `archived=true`. Filter by account or platform. Paginated. |
+| `get_conversation` | One conversation and a page of its messages. Doesn't mark it read. |
+| `send_direct_message` | Send a message (up to 1000 characters, at most one media item) in an existing conversation. Requires `confirm=true`. |
+| `mark_conversation_read` | Mark a conversation read. |
+| `archive_conversation` | Archive a conversation. |
+
+Instagram and Facebook only allow a reply within 24 hours of the other person's
+last message — check `can_reply_now`. Bluesky direct messages take no media.
+
+### Webhooks
+
+Webhooks push the workspace's events, signed, to a URL of your choice. All
+webhook tools need the permission to manage workspace settings.
+
+| Tool | What it does |
+| --- | --- |
+| `list_webhooks` | List the workspace's webhooks. Never includes signing secrets. |
+| `create_webhook` | Add a webhook for an https URL on a public address and one or more events. Returns the signing secret once. Requires `confirm=true`. |
+| `update_webhook` | Change the name, URL, events, or turn it on or off. Needs `confirm=true` when the URL or events change or when turning it back on. |
+| `delete_webhook` | Delete a webhook and its delivery log. Irreversible — requires `confirm=true`. |
+| `rotate_webhook_secret` | Replace the signing secret and return the new one, once. The old secret keeps signing for 24 hours. Requires `confirm=true`. |
+| `test_webhook` | Send a `webhook.test` event to the URL. |
+| `list_webhook_deliveries` | A webhook's deliveries, newest first, filterable by status and event. Paginated. |
+| `get_webhook_delivery` | One delivery with the body sent and an excerpt of the receiver's response. |
+| `resend_webhook_delivery` | Send a delivery again, with the same body. |
+
+Events you can subscribe to: `post.published`, `post.partially_published`,
+`post.failed`, `post.missed`, `comment.received`, `message.received`, and
+`account.needs_attention`. Comment and message events are sent when the next
+check finds them, not the moment they happen.
+
+## Feature switches
+
+An instance admin can turn comments, direct messages, and analytics off for the
+whole server under **Settings → Instance → Polling → Feature availability** (or with the
+`ENGAGEMENT_ENABLED`, `MESSAGES_ENABLED`, and `METRICS_ENABLED` environment
+variables, all on by default). When a feature is off, its tools aren't listed
+at all, so an agent never sees a tool it can't use. Webhooks can still subscribe
+to `comment.received` or `message.received` while those features are off, but
+nothing is sent until they're switched back on.
+
 ## Tokens and rate limits
 
 - **Token lifetime.** Access tokens expire after 8 hours; refresh tokens after 30
-  days. Compliant clients refresh automatically, so you rarely re-consent.
+  days. Compliant clients refresh automatically, keeping the same workspace and
+  access level, so you rarely re-consent.
 - **Rate limit.** MCP requests are throttled to 60 per minute per user. The OAuth
   authorize and token endpoints are throttled separately to curb consent abuse.
 - **Cleanup.** Abandoned and orphaned workspace bindings are pruned hourly, so
@@ -168,8 +320,13 @@ newer version. Re-fetch and retry.
 - **"This connection is not bound to a workspace."** The OAuth grant lost its
   workspace binding (for example, the token was created out of band). Reconnect
   and pick a workspace on the consent screen.
+- **"This connection is read-only."** The connection was approved with
+  read-only access. Reconnect and choose full access to make changes.
+- **A tool is missing.** Write tools are hidden from read-only connections, and
+  comment, message, and analytics tools are hidden when that feature is switched
+  off on the server.
 - **"You do not have permission…"** Your role in the bound workspace doesn't allow
   that action, or you've been removed from the workspace. Check your membership.
 - **A publish "succeeded" but nothing appeared.** Publishing is asynchronous and
-  per-target. Call `get-post-tool` and inspect each target's status and attempts;
-  failed targets can be retried with `retry-post-target-tool`.
+  per-target. Call `get_post` and inspect each target's status and attempts;
+  failed targets can be retried with `retry_post_target`.

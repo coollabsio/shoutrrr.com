@@ -35,7 +35,6 @@ Shoutrrr is an open-source alternative to Buffer, Typefully, and Hootsuite. It f
 │   ├── scripts/             Client-side animation helpers
 │   └── styles/              Global styles
 ├── astro.config.mjs         Astro integrations and site config
-├── tailwind.config.cjs      Tailwind theme tokens
 └── package.json
 ```
 

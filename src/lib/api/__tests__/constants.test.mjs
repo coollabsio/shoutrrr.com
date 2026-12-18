@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { API_BASE_URL, TAG_ORDER, TAG_META } from '../constants.js';
 
 assert.equal(API_BASE_URL, 'https://app.shoutrrr.com/api/v1');
-assert.equal(TAG_ORDER.length, 8);
+assert.equal(TAG_ORDER.length, 14);
 // Every ordered tag has metadata, and slugs are unique.
 const slugs = new Set();
 for (const tag of TAG_ORDER) {

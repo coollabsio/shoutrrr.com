@@ -27,9 +27,9 @@ all from a single, fast interface.
 
 | Platform        | Connect with     | Limits per post            | Threads          |
 | --------------- | ---------------- | -------------------------- | ---------------- |
-| **X** (Twitter) | OAuth 2.0        | ≤280 chars, up to 4 media  | Yes              |
+| **X** (Twitter) | OAuth 2.0        | ≤280 chars (25,000 on paid X tiers), up to 4 media | Yes |
 | **Bluesky**     | ATProto OAuth (or app password) | ≤300 graphemes, up to 4 images | Yes |
-| **LinkedIn**    | OAuth 2.0 (OIDC) | ≤3000 chars, up to 9 images | Single post     |
+| **LinkedIn** (profiles & Pages) | OAuth 2.0 (OIDC); Pages via a Community Management app | ≤3000 chars, up to 9 images | Single post |
 | **Facebook**    | OAuth 2.0        | ≤63,206 chars, up to 10 media | Single post   |
 | **Instagram**   | OAuth 2.0        | ≤2200 chars, up to 10 media | Single post     |
 | **Threads**     | OAuth 2.0        | ≤500 chars, up to 10 media | Yes              |
@@ -45,13 +45,17 @@ failure.
 - **Multi-account publishing** — fan one post out to many accounts at once, with optional per-platform overrides.
 - **Queue & calendar** — recurring posting slots in your workspace's timezone, plus a month calendar to review everything. Publish instantly whenever you like.
 - **Analytics** — follower and post-count trends per account, plus per-post engagement (likes, reposts, replies, impressions).
+- **Inbox** — read and answer comments and direct messages from one place.
+- **Sync** — pipelines that repost everything you publish from one account to others, including posts made directly on X, Bluesky, Threads, Facebook, or Instagram when you track the account.
 - **Workspaces & team** — multiple workspaces with role-based memberships, email invitations, and ownership transfer.
 - **Secure by default** — email/password with verification, two-factor (TOTP), passkeys (WebAuthn), and optional social login. Account tokens are stored encrypted and refreshed automatically.
 - **AI-ready** — a built-in MCP server lets assistants draft, schedule, and (with your confirmation) publish, scoped to a single workspace.
+- **REST API & webhooks** — automate posting from your own code, and get signed webhooks when posts publish or fail, or when comments and DMs arrive.
 
 ## Next steps
 
 - [Self-hosting](/docs/getting-started) — get an instance running with Docker.
-- [Connecting accounts](/docs/connecting-accounts) — link X, Bluesky, LinkedIn, Meta, and Discord.
+- [Connecting accounts](/docs/connecting-accounts) — link X, Bluesky, LinkedIn (profiles and Pages), Meta, and Discord.
 - [Configuration](/docs/configuration) — environment variables and tuning.
 - [MCP server](/docs/mcp) — connect AI assistants to your instance.
+- [API](/docs/api) — automate Shoutrrr over REST and receive webhooks.

@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 // Docs are authored as MDX under src/content/docs. fumadocs-core consumes the
@@ -17,6 +18,9 @@ const docs = defineCollection({
     // When set, the page renders the OpenAPI reference for this tag and its
     // operation headings are merged into the on-page table of contents.
     apiTag: z.string().optional(),
+    // <title> override for search results, when the page title alone is too
+    // short to say what the page is (defaults to "<title> — Shoutrrr Docs").
+    metaTitle: z.string().optional(),
     // Free-form tags used to filter search results (e.g. ["setup", "cli"]).
     tags: z.array(z.string()).optional(),
   }),

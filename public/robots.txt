@@ -5,3 +5,7 @@ Allow: /
 # Canonical sitemap (marketing + docs). Served by src/pages/sitemap.xml.ts,
 # which mirrors the @astrojs/sitemap-generated URL list.
 Sitemap: https://shoutrrr.com/sitemap.xml
+
+# For AI assistants and answer engines: /llms.txt is a curated index of the
+# site and docs, /llms-full.txt holds every docs page in one file, and each
+# docs page has a Markdown copy at the same path with `.md` (/docs/mcp.md).

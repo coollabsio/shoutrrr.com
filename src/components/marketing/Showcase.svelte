@@ -195,7 +195,7 @@
       role="tabpanel"
       aria-labelledby={`tab-${tab}`}
       tabindex="0"
-      class="flex flex-1 flex-col outline-none"
+      class="flex flex-1 flex-col outline-hidden"
     >
       {#if tab === 'composer'}
         <!-- ░░ COMPOSER ░░ -->
@@ -235,12 +235,12 @@
                     <span class="h-px flex-1" style="background:linear-gradient(to left,transparent,var(--line))"></span>
                   </div>
                 {/if}
-                <p class="whitespace-pre-wrap break-words text-[15px] leading-[1.55] text-ink-800">{s.text}</p>
+                <p class="whitespace-pre-wrap wrap-break-word text-[15px] leading-[1.55] text-ink-800">{s.text}</p>
               {/each}
             </div>
             <!-- char counter -->
             <div class="flex items-center justify-between px-4 py-3.5 text-[12px] text-ink-300 sm:px-5">
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-[var(--mock-fill)] px-2.5 py-0.5 text-[11.5px] font-medium text-ink">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-(--mock-fill) px-2.5 py-0.5 text-[11.5px] font-medium text-ink">
                 <span class="size-[5px] rounded-full bg-ink"></span>
                 3-post thread
               </span>
@@ -283,7 +283,7 @@
                       <Logo class="size-8 text-lime" />
                     </span>
                     {#if i < tweets.length - 1}
-                      <span class="my-1 w-0.5 flex-1 rounded bg-line"></span>
+                      <span class="my-1 w-0.5 flex-1 rounded-sm bg-line"></span>
                     {/if}
                   </div>
                   <!-- tweet body -->
@@ -297,7 +297,7 @@
                       <span class="text-[#536471] dark:text-[#8b98a5]">·</span>
                       <span class="shrink-0 text-[#536471] dark:text-[#8b98a5]">{tw.time}</span>
                     </div>
-                    <p class="mt-0.5 whitespace-pre-wrap break-words text-[14px] leading-[1.4] text-[#0f1419] dark:text-[#e7e9ea]">{tw.text}</p>
+                    <p class="mt-0.5 whitespace-pre-wrap wrap-break-word text-[14px] leading-[1.4] text-[#0f1419] dark:text-[#e7e9ea]">{tw.text}</p>
                     <div class="mt-3 flex max-w-[340px] items-center justify-between text-[#536471] dark:text-[#8b98a5]">
                       <span class="inline-flex items-center gap-1.5 text-[12.5px] tabular-nums"><MessageCircle class="size-[15px]" />{tw.replies}</span>
                       <span class="inline-flex items-center gap-1.5 text-[12.5px] tabular-nums"><Repeat2 class="size-[15px]" />{tw.reposts}</span>
@@ -308,7 +308,7 @@
                 </div>
               {/each}
             </div>
-            <p class="text-[12px] leading-[1.5] text-ink-300">
+            <p class="text-[12px] leading-normal text-ink-300">
               Auto-split into a thread for X &amp; Bluesky · posted as one update
               on LinkedIn.
             </p>
@@ -386,7 +386,7 @@
                     <div class="space-y-1">
                       {#each (c.chips ?? []).slice(0, 2) as chip (chip.txt)}
                         <div
-                          class="relative flex h-[18px] items-center gap-1.5 truncate rounded-sm pl-2 pr-1.5 text-[10.5px] font-medium tabular-nums"
+                          class="relative flex h-[18px] items-center gap-1.5 truncate rounded-xs pl-2 pr-1.5 text-[10.5px] font-medium tabular-nums"
                           style="background:var(--mock-sched-bg);color:var(--mock-sched-fg)"
                         >
                           <span class="absolute inset-y-0.5 left-0 w-[2px] rounded-full" style="background:var(--mock-sched-bar)"></span>
@@ -461,7 +461,7 @@
             <div class="hidden shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-3 py-2 md:flex">
               {#each [['↑ ↓', 'move'], ['A', 'archive'], ['O', 'open'], ['R', 'reply']] as [k, label] (label)}
                 <span class="inline-flex items-center gap-1.5 text-[11px] text-ink-300">
-                  <kbd class="rounded border border-line bg-surface-sunken px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-500">{k}</kbd>
+                  <kbd class="rounded-sm border border-line bg-surface-sunken px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-500">{k}</kbd>
                   {label}
                 </span>
               {/each}
@@ -488,13 +488,13 @@
               <!-- your post excerpt -->
               <div class="rounded-xl border border-line bg-surface p-3">
                 <div class="mb-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-ink-300">Your post</div>
-                <p class="line-clamp-2 text-[13px] leading-[1.5] text-ink-500">{convoPost}</p>
+                <p class="line-clamp-2 text-[13px] leading-normal text-ink-500">{convoPost}</p>
               </div>
               {#each convo as m (m.text)}
                 {#if m.ours}
                   <div class="flex flex-col items-end gap-1">
                     <div class="max-w-[85%] rounded-2xl rounded-br-sm border border-lime-ring bg-lime px-3.5 py-2.5">
-                      <p class="whitespace-pre-wrap break-words text-[13px] leading-[1.45] text-lime-deep">{m.text}</p>
+                      <p class="whitespace-pre-wrap wrap-break-word text-[13px] leading-[1.45] text-lime-deep">{m.text}</p>
                       <div class="mt-1 text-right text-[10.5px] text-lime-deep/60">You · {m.time}</div>
                     </div>
                   </div>
@@ -506,7 +506,7 @@
                         <span class="truncate text-[12px] font-semibold">Priya Nair</span>
                         <span class="shrink-0 text-[10.5px] text-ink-300">· {m.time}</span>
                       </div>
-                      <p class="whitespace-pre-wrap break-words text-[13px] leading-[1.45] text-ink-800">{m.text}</p>
+                      <p class="whitespace-pre-wrap wrap-break-word text-[13px] leading-[1.45] text-ink-800">{m.text}</p>
                     </div>
                   </div>
                 {/if}
@@ -567,7 +567,7 @@
             {#each accounts as a (a.platform)}
               <div class="rounded-xl border border-line bg-surface px-4 py-3">
                 <div class="flex items-center gap-2">
-                  <span class="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--mock-fill)] text-ink">
+                  <span class="grid size-6 shrink-0 place-items-center rounded-full bg-(--mock-fill) text-ink">
                     {@html GLYPHS[a.platform as keyof typeof GLYPHS]}
                   </span>
                   <span class="truncate text-[11px] text-ink-300">{a.name}</span>

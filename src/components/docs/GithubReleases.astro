@@ -39,7 +39,7 @@ const slug = (tag: string) =>
       {releases.map((r) => (
         <section id={slug(r.tag)} class="scroll-mt-24">
           <header class="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 class="!mt-0 !border-b-0 !pb-0 font-display text-2xl font-semibold tracking-tight text-ink">
+            <h2 class="mt-0! border-b-0! pb-0! font-display text-2xl font-semibold tracking-tight text-ink">
               <a href={`#${slug(r.tag)}`} class="no-underline hover:underline">
                 {r.name}
               </a>

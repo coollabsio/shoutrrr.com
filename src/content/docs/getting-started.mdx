@@ -1,6 +1,6 @@
 ---
 title: Self-hosting
-description: Run your own Shoutrrr instance with Docker in a few minutes.
+description: Run your own Shoutrrr instance with Docker in a few minutes. One container holds the web app, queue worker, and scheduler, with SQLite by default.
 order: 1
 tags: [setup, self-hosting]
 separator: Get started
@@ -9,7 +9,8 @@ separator: Get started
 The recommended way to host Shoutrrr is the prebuilt Docker image. It runs the
 web app, queue worker, and scheduler in a single container — ideal for a single
 box. It defaults to SQLite with no external services, and you can switch to
-Postgres/Redis later if you need to scale out.
+Postgres or MySQL/MariaDB, plus Redis, later if you need to scale out (see
+[Database, cache & queue](/docs/configuration#database-cache--queue)).
 
 :::tip
 Prefer not to run it yourself? **Shoutrrr Cloud** is a fully managed option at
@@ -56,9 +57,14 @@ docker run -d \
 Shoutrrr runs its startup tasks automatically, including database migrations.
 Open `http://localhost:8080`, register the first account, and you're in.
 
+The first account you register becomes the **instance owner**. After that,
+public sign-up is closed by default: invite people into a workspace, or turn on
+**Allow public registration** under **Settings → Instance**.
+
 :::tip
-To test a specific release, replace `latest` with a version tag such as
-`1.0.0-rc.2` in the commands above.
+To pin a release, replace `latest` with a version tag such as `1.5.9`, or a
+minor tag such as `1.5` to follow its patch releases. `latest` only moves on
+stable releases.
 :::
 
 ## Going to production
@@ -114,12 +120,11 @@ your data and uploads survive redeploys.
 
 :::warning
 On standard Coolify installs, the `coolify-proxy` (Traefik) container already
-binds host port **8080**. If your Compose file publishes `8080:8080` on the host
-(e.g. an older copy of `docker-compose.production.yaml`), deployment fails with a
-port-in-use error. Let Coolify route to the container via the **Domain** you set
-above instead of publishing the port — or remap the host side to a free port
-such as `8081:8080`. You do not need to publish a host port for Coolify to reach
-the app.
+binds host port **8080**. `docker-compose.production.yaml` publishes
+`${APP_PORT:-8080}:8080` on the host, so deployment can fail with a port-in-use
+error. Set `APP_PORT` to a free port such as `8081`, or remove the `ports`
+mapping. Coolify routes to the container through the **Domain** you set above,
+so it doesn't need a published host port.
 :::
 
 ## Resetting test data

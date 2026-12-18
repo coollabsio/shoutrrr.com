@@ -51,11 +51,14 @@ const lastModified = getLastModified(entry.id);
 const apiTag = entry.data.apiTag;
 const apiGroup = apiTag ? getApiTags().find((t: any) => t.tag === apiTag) : null;
 const apiHeadings = apiGroup
-  ? apiGroup.operations.map((op: any) => ({
-      depth: 3,
-      slug: operationAnchor(op),
-      text: `${op.method} ${op.path}`,
-    }))
+  ? [
+      { depth: 2, slug: 'endpoints', text: 'Endpoints' },
+      ...apiGroup.operations.map((op: any) => ({
+        depth: 3,
+        slug: operationAnchor(op),
+        text: `${op.method} ${op.path}`,
+      })),
+    ]
   : [];
 const allHeadings = [...headings, ...apiHeadings];
 
@@ -105,6 +108,8 @@ const jsonLd = {
   headings={allHeadings}
   currentUrl={currentUrl}
   jsonLd={jsonLd}
+  markdownPath={`/docs/${entry.id}.md`}
+  pageTitle={entry.data.metaTitle ?? (apiTag ? `${entry.data.title} API reference — Shoutrrr` : undefined)}
 >
   <Breadcrumbs crumbs={crumbs} />
   <h1 class="mb-2 font-display text-[2.25rem] leading-tight tracking-tight text-ink">

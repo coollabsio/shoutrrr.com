@@ -8,24 +8,65 @@ import Footer from '../components/Footer.astro';
 import '@fontsource-variable/noto-sans';
 import '@fontsource-variable/bricolage-grotesque';
 import '../styles/global.css';
+// Latin subsets, preloaded so they download alongside the CSS instead of after
+// it. Same files the @font-face rules point at, so Vite emits one hashed copy.
+import notoSansLatin from '@fontsource-variable/noto-sans/files/noto-sans-latin-wght-normal.woff2?url';
+import bricolageLatin from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 
 interface Props {
   title?: string;
   description?: string;
   jsonLd?: unknown;
+  /** Open Graph type: `article` for docs pages, `website` elsewhere. */
+  ogType?: 'website' | 'article';
+  /** Path of a Markdown copy of this page, advertised to agents and crawlers. */
+  markdownPath?: string;
 }
 
 const {
   title = 'Shoutrrr: open-source social scheduling',
   // TODO(meta): restore 'schedule to X, LinkedIn, Instagram, Threads, and more'
   // once Cloud's Meta app approval lands. Self-hosting supports them already.
-  description = 'The open-source alternative to Buffer, Typefully & Hootsuite. Draft once, post everywhere, scheduling to X, LinkedIn, Bluesky, Discord, and more. Self-host it free, or start on the managed Cloud.',
+  description = 'The open-source alternative to Buffer, Typefully & Hootsuite. Schedule posts to X, LinkedIn, Bluesky, and Discord. Self-host it free, or use the managed Cloud.',
   jsonLd,
+  ogType = 'website',
+  markdownPath,
 } = Astro.props;
 
 // Absolute, self-referencing canonical (Astro.site set in astro.config.mjs).
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const iconVersion = '2026-06-megaphone';
+const ogImage = 'https://cdn.coollabs.io/og-images/shoutrrr.webp';
+const GITHUB = 'https://github.com/coollabsio/shoutrrr';
+
+// Site-wide identity for search and answer engines. Every page carries it;
+// pages add their own graph (FAQ, article, breadcrumbs) through `jsonLd`.
+const siteJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': 'https://shoutrrr.com/#organization',
+      name: 'Shoutrrr',
+      url: 'https://shoutrrr.com/',
+      logo: 'https://shoutrrr.com/android-chrome-512x512.png',
+      sameAs: [GITHUB, 'https://x.com/shoutrrr'],
+      parentOrganization: {
+        '@type': 'Organization',
+        name: 'coolLabs',
+        url: 'https://coollabs.io/',
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://shoutrrr.com/#website',
+      name: 'Shoutrrr',
+      url: 'https://shoutrrr.com/',
+      inLanguage: 'en',
+      publisher: { '@id': 'https://shoutrrr.com/#organization' },
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -36,6 +77,15 @@ const iconVersion = '2026-06-megaphone';
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={notoSansLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bricolageLatin} as="font" type="font/woff2" crossorigin />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    {
+      markdownPath && (
+        <link rel="alternate" type="text/markdown" href={markdownPath} title="Markdown" />
+      )
+    }
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
 
     <!-- Add the `js` class before first paint so reveal targets only hide when
          motion can actually run them. -->
@@ -57,20 +107,25 @@ const iconVersion = '2026-06-megaphone';
     </script>
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="Shoutrrr" />
-    <meta property="og:image" content="https://cdn.coollabs.io/og-images/shoutrrr.webp" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Shoutrrr: open-source social scheduling" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@shoutrrr" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content="https://cdn.coollabs.io/og-images/shoutrrr.webp" />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Shoutrrr: open-source social scheduling" />
 
     <!-- App icons -->
     <link rel="icon" type="image/svg+xml" href={`/favicon.svg?v=${iconVersion}`} />
@@ -82,6 +137,7 @@ const iconVersion = '2026-06-megaphone';
     <link rel="manifest" href={`/site.webmanifest?v=${iconVersion}`} />
     <meta id="theme-color-meta" name="theme-color" content="#ffffff" />
 
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(siteJsonLd)} />
     {
       jsonLd && (
         <script

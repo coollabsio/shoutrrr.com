@@ -56,8 +56,8 @@ const dark = tone === 'dark';
       'relative overflow-hidden rounded-xl border',
       dark
         ? emphasis
-          ? 'border-white/15 bg-white/[0.06]'
-          : 'border-white/10 bg-white/[0.04]'
+          ? 'border-white/15 bg-white/6'
+          : 'border-white/10 bg-white/4'
         : 'border-line bg-surface-sunken',
     ]}
   >
@@ -67,23 +67,23 @@ const dark = tone === 'dark';
         // One size class only — emitting both text-[12.5px] and text-[13px]
         // would leave Tailwind's stylesheet order to decide the winner.
         dark ? 'text-[12.5px] text-white/85' : 'text-[13px] text-ink-700',
-        wrap ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto',
+        wrap ? 'whitespace-pre-wrap wrap-break-word' : 'overflow-x-auto',
       ]}><code>{code}</code></pre>
     <button
       type="button"
       data-copy={code}
       aria-label="Copy to clipboard"
       class:list={[
-        'press absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-lg border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-ring',
+        'press absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-lg border transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-ring',
         dark
           ? 'border-white/15 bg-white/10 text-white/60 hover:border-white/30 hover:text-white'
           : 'border-line-soft bg-surface text-ink-400 hover:border-line-strong hover:text-ink-700',
       ]}
     >
-      <Copy class="h-[15px] w-[15px] [[data-copied]_&]:hidden" stroke-width={1.8} />
+      <Copy class="h-[15px] w-[15px] in-data-copied:hidden" stroke-width={1.8} />
       <Check
         class:list={[
-          'hidden h-[15px] w-[15px] [[data-copied]_&]:block',
+          'hidden h-[15px] w-[15px] in-data-copied:block',
           dark ? '' : 'text-lime-text',
         ]}
         style={dark ? 'color:oklch(0.83 0.18 128.85)' : undefined}

@@ -160,7 +160,7 @@ const jsonLd = {
 
 <Layout
   title="MCP server: let any agent post for you | Shoutrrr"
-  description={`Every Shoutrrr instance ships a Model Context Protocol server: ${toolCount} tools, OAuth 2.1, and a hard stop before anything publishes. Point any MCP client at your own deployment. Free on every plan.`}
+  description={`Every Shoutrrr instance ships an MCP server: ${toolCount} tools, OAuth 2.1, and a hard stop before anything publishes. Free on every plan, self-hosted or Cloud.`}
   jsonLd={jsonLd}
 >
   <!-- ===== HERO ===== -->
@@ -197,7 +197,7 @@ const jsonLd = {
 
       <div data-reveal data-reveal-delay="0.18" class="mb-6 max-w-[470px]">
         <CodeBlock label="Server endpoint" code={CLOUD_MCP} />
-        <p class="mt-2.5 text-[13px] leading-[1.5] text-ink-400">
+        <p class="mt-2.5 text-[13px] leading-normal text-ink-400">
           That is the Cloud endpoint. Self-hosting? Use your own domain. Either way
           it is OAuth 2.1 with dynamic client registration, so there is no API
           key to create.
@@ -318,7 +318,7 @@ const jsonLd = {
             Paste this into your agent
           </div>
           <CodeBlock code={setupPrompt} tone="dark" wrap emphasis />
-          <p class="mt-2.5 text-[13px] leading-[1.5] text-white/45">
+          <p class="mt-2.5 text-[13px] leading-normal text-white/45">
             Self-hosting? Swap the URL for your own domain before you paste it.
           </p>
         </div>
@@ -338,7 +338,7 @@ const jsonLd = {
             <li
               data-reveal
               data-reveal-delay={(i * 0.08).toFixed(2)}
-              class="rounded-[13px] border border-white/10 bg-white/[0.03] p-6 dark:border-white/[0.08] dark:bg-white/[0.04]"
+              class="rounded-[13px] border border-white/10 bg-white/3 p-6 dark:border-white/8 dark:bg-white/4"
             >
               <div
                 class="mb-2 font-mono text-[12px] font-bold"
@@ -374,7 +374,7 @@ const jsonLd = {
         Anything you can do in the app, an agent can do over MCP, scoped to one
         workspace and to your own role. The three outward-facing tools refuse to
         run unless they are called with <code
-          class="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-[13px] text-ink-700"
+          class="rounded-sm bg-surface-sunken px-1.5 py-0.5 font-mono text-[13px] text-ink-700"
           >confirm=true</code
         >.
       </p>
@@ -398,12 +398,12 @@ const jsonLd = {
             </div>
             <ul class="m-0 flex list-none flex-col gap-2 p-0">
               {g.tools.map((t) => (
-                <li class="flex items-center gap-2 font-mono text-[12.5px] leading-[1.5] text-ink-600">
+                <li class="flex items-center gap-2 font-mono text-[12.5px] leading-normal text-ink-600">
                   <span class="break-all">{t}</span>
                   {confirmGated.has(t) && (
                     <span
                       title="Requires confirm=true"
-                      class="inline-flex flex-shrink-0 items-center gap-1 rounded-md bg-lime-soft px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-lime-deep dark:text-lime-text"
+                      class="inline-flex shrink-0 items-center gap-1 rounded-md bg-lime-soft px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-lime-deep dark:text-lime-text"
                     >
                       <Lock class="h-[11px] w-[11px]" stroke-width={2.4} />
                       confirm

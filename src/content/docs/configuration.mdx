@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Environment variables for tuning your Shoutrrr instance.
+description: "Every environment variable for a self-hosted Shoutrrr instance: database, workers, media storage, email, feature switches, webhooks, and social login."
 order: 3
 tags: [configuration, self-hosting]
 ---
@@ -15,6 +15,7 @@ likely to change.
 | Variable                | Default                  | Description                                              |
 | ----------------------- | ------------------------ | -------------------------------------------------------- |
 | `APP_KEY`               | —                        | Secret that encrypts stored account tokens. **Required.** |
+| `APP_PREVIOUS_KEYS`     | —                        | Comma-separated old keys, still accepted for decryption after a key rotation. |
 | `APP_URL`               | `http://localhost:8080`  | Public URL of your instance. Used for OAuth redirects.   |
 | `APP_ENV`               | `production` (image)     | `production` or `local`.                                 |
 | `APP_DEBUG`             | `false`                  | Verbose errors. Keep `false` in production.              |
@@ -22,8 +23,27 @@ likely to change.
 
 :::warning
 Generate `APP_KEY` once and keep it stable — changing it invalidates every
-encrypted account token, forcing all accounts to be re-linked.
+encrypted account token, forcing all accounts to be re-linked. It also encrypts
+the Bluesky OAuth signing key: if that key can't be decrypted, Bluesky OAuth
+fails rather than silently minting a new key. If you must rotate `APP_KEY`, put
+the old key in `APP_PREVIOUS_KEYS`.
 :::
+
+## Instance settings
+
+The first account registered on an instance becomes its **owner**. Owners manage
+instance-wide settings under **Settings → Instance**. A few of them read their
+starting value from the environment; once saved in the UI, the saved value wins.
+
+| Variable                                         | Default | Description                                                                 |
+| ------------------------------------------------ | ------- | --------------------------------------------------------------------------- |
+| `INSTANCE_REGISTRATIONS_ENABLED`                 | `false` | Allow public sign-up. When off, new users join only with a workspace invite. |
+| `INSTANCE_WORKSPACE_CREATION_ENABLED`            | `true`  | Let users create new workspaces.                                            |
+| `INSTANCE_LINKEDIN_COMMUNITY_MANAGEMENT_ENABLED` | `false` | Turn on LinkedIn Pages (see [Connecting accounts](/docs/connecting-accounts#linkedin-pages)). |
+
+**Settings → Instance → Platforms** can also switch a whole platform off for
+everyone, which hides it from the composer, blocks new connections, and skips
+scheduled posts to it.
 
 ## Reverse proxies & HTTPS
 
@@ -68,6 +88,7 @@ image runs both inside the container by default.
 | Variable                 | Default | Description                                  |
 | ------------------------ | ------- | -------------------------------------------- |
 | `QUEUE_WORKER_ENABLED`   | `true`  | Run the in-container queue worker.           |
+| `QUEUE_WORKER_COUNT`     | `1`     | Number of in-container queue worker processes. |
 | `SCHEDULER_ENABLED`      | `true`  | Run the in-container scheduler.              |
 | `INERTIA_SSR_ENABLED`    | `false` | Enable server-side rendering.                |
 
@@ -83,16 +104,49 @@ By default everything is database-backed on SQLite — no extra services to run.
 
 | Variable           | Default                              | Description                            |
 | ------------------ | ------------------------------------ | -------------------------------------- |
-| `DB_CONNECTION`    | `sqlite`                             | `sqlite`, `pgsql`, or `mysql`.         |
+| `DB_CONNECTION`    | `sqlite`                             | `sqlite`, `pgsql`, `mysql`, or `mariadb`. |
 | `DB_DATABASE`      | `database/sqlite/database.sqlite`    | SQLite path, or database name.         |
-| `DB_HOST` / `DB_PORT` | `127.0.0.1` / `3306`              | For Postgres/MySQL.                     |
-| `DB_USERNAME` / `DB_PASSWORD` | —                         | For Postgres/MySQL.                     |
+| `DB_HOST` / `DB_PORT` | `postgres` / `5432` (Compose)     | For Postgres/MySQL/MariaDB.            |
+| `DB_USERNAME` / `DB_PASSWORD` | `laravel` / — (Compose)   | For Postgres/MySQL/MariaDB.            |
 | `CACHE_STORE`      | `database`                           | e.g. `database` or `redis`.            |
 | `QUEUE_CONNECTION` | `database`                           | e.g. `database` or `redis`.            |
 | `SESSION_DRIVER`   | `database`                           | Where sessions are stored.             |
 
 To scale out, point `DB_*` / `REDIS_*` at managed services and switch
 `DB_CONNECTION`, `CACHE_STORE`, and `QUEUE_CONNECTION` to use them.
+
+:::note
+`docker-compose.production.yaml` defaults `DB_DATABASE` to the SQLite path and
+`DB_HOST` / `DB_PORT` to `postgres` / `5432`. When you switch away from SQLite,
+set `DB_DATABASE` to your database name, and for MySQL or MariaDB also set
+`DB_HOST` and `DB_PORT` (usually `3306`). The Compose file ships commented-out
+`postgres` and `redis` services you can enable.
+:::
+
+## Media storage & uploads
+
+Uploaded images and videos go to the local `storage` volume by default. For
+large or production deployments, use S3-compatible object storage (AWS S3,
+MinIO, R2, Spaces…): video uploads then go straight to the bucket and never pass
+through the app.
+
+| Variable                       | Default     | Description                                          |
+| ------------------------------ | ----------- | ---------------------------------------------------- |
+| `FILESYSTEM_DISK`              | `local`     | `local`, `public`, or `s3`.                          |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | — | Bucket credentials.                          |
+| `AWS_DEFAULT_REGION`           | —           | Bucket region, e.g. `us-east-1`.                     |
+| `AWS_BUCKET`                   | —           | Bucket name.                                         |
+| `AWS_ENDPOINT` / `AWS_URL`     | —           | Endpoint and public URL for S3-compatible providers. |
+| `AWS_USE_PATH_STYLE_ENDPOINT`  | `false`     | Set `true` for MinIO and most S3-compatible stores.  |
+
+With `s3`, the bucket's CORS rules must allow `PUT` and `GET` from your
+`APP_URL` and expose the `ETag` header. Expire objects under `tmp/media/` after
+about a day to clean up abandoned uploads.
+
+On local storage, videos up to Shoutrrr's 1 GiB ceiling stream to disk. The
+image's PHP limits already leave room for that (`PHP_POST_MAX_SIZE=1100M`,
+`PHP_UPLOAD_MAX_FILE_SIZE=1100M`, `PHP_MEMORY_LIMIT=512M`). If a reverse proxy
+sits in front, raise its request-body limit to at least 1.1 GiB too.
 
 ## Email
 
@@ -104,8 +158,53 @@ Email is used for verification and team invitations.
 | `MAIL_HOST` / `MAIL_PORT` | `127.0.0.1` / `2525` | SMTP server.                   |
 | `MAIL_FROM_ADDRESS` | `hello@example.com`  | Sender address for outgoing mail.    |
 
+## Feature switches
+
+Analytics, the comment inbox, direct messages, sync, and auto-repost are on by
+default. Each can be switched off for the whole instance. When analytics,
+comments, or DMs are off, the REST API and MCP server answer those requests with
+a `404` that names the disabled feature.
+
+| Variable                  | Default | Description                                                         |
+| ------------------------- | ------- | ------------------------------------------------------------------- |
+| `METRICS_ENABLED`         | `true`  | Account and post analytics.                                         |
+| `ENGAGEMENT_ENABLED`      | `true`  | Comment/reply polling and the engagement inbox.                     |
+| `MESSAGES_ENABLED`        | `true`  | The direct-message inbox (X, Bluesky, Instagram, Facebook).          |
+| `DIRECT_MESSAGES_ENABLED` | `true`  | Request DM permissions when an account connects.                    |
+| `SYNC_ENABLED`            | `true`  | Cross-platform sync pipelines.                                      |
+| `REPOST_ENABLED`          | `true`  | Auto-repost (boost) of well-performing posts.                       |
+
+The first four are also toggles under **Settings → Instance → Polling**, where
+the owner can tune per-platform polling intervals too. A toggle saved there
+overrides the environment variable.
+
+## Webhooks
+
+Workspaces can send signed webhooks (**Settings → Workspace → Webhooks**) when a
+post is published, fails, or is missed, when a comment or DM arrives, and when
+an account needs attention. Deliveries run on the same queue workers that
+publish posts, so they're kept short and capped. See the
+[webhooks API](/docs/api/webhooks) for events and payloads.
+
+| Variable                          | Default | Description                                                                  |
+| --------------------------------- | ------- | ---------------------------------------------------------------------------- |
+| `WEBHOOKS_TIMEOUT`                | `5`     | Seconds one delivery may take before it counts as failed (1–10).             |
+| `WEBHOOKS_SECONDS_PER_MINUTE`     | `30`    | Worker seconds per minute that webhook sends may use across the instance.    |
+| `WEBHOOKS_ALLOW_PRIVATE_NETWORKS` | `false` | Allow webhook URLs on private addresses and plain `http://` — e.g. n8n on the same server. |
+
+Each workspace can have up to 10 webhooks. Failed deliveries are retried with
+backoff (seven retries over about two days), a webhook whose receiver keeps
+failing for five days is switched off, and the delivery log is kept for 30 days.
+
+:::warning
+Only enable `WEBHOOKS_ALLOW_PRIVATE_NETWORKS` on an instance where you trust
+everyone who can create webhooks — it lets them send requests to hosts on your
+internal network.
+:::
+
 ## Accounts & social login
 
 Credentials for connecting and publishing to networks are documented in
-[Connecting accounts](/docs/connecting-accounts) — `X_*`, `LINKEDIN_*`, and the
-optional `SOCIALITE_*` / `GOOGLE_*` variables for social sign-in.
+[Connecting accounts](/docs/connecting-accounts) — `X_*`, `LINKEDIN_*`,
+`LINKEDIN_PAGES_*`, `FACEBOOK_*`, `THREADS_*`, `BLUESKY_ALLOW_PRIVATE_NETWORKS`,
+and the optional `SOCIALITE_*` / `GOOGLE_*` variables for social sign-in.
